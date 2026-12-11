@@ -532,8 +532,8 @@
       ".wa__btn_popup .wa__btn_popup_txt {-webkit-border-radius: 14px !important;}",
       ".menu-drawer-container {z-index: 100000000 !important;}",
       "#judgeme_product_reviews {max-width: 1440px !important;}",
-      "/* collection button */#HeaderMenu-christmas-sale-up-to-50-off {border-radius: 20px; background-color: #c0162b; color: white;}",
-      "#HeaderDrawer-christmas-sale-up-to-50-off {background-color: #c0162b; color: white;}"
+      "/* collection button */#HeaderMenu-christmas-sale-up-to-50-off {border-radius: 20px; font-weight: 700; background-color: #c0162b; color: white;}",
+      "#HeaderDrawer-christmas-sale-up-to-50-off {background-color: #c0162b; font-weight: 700; color: white;}"
     ]
   }
 }
