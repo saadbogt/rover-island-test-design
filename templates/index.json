@@ -209,6 +209,17 @@
       "settings": {
         "description": "Best Selling Products",
         "heading": "HOT IN MARKET 🔥",
+        "heading_color": "",
+        "subheading_color": "",
+        "tab_active_text": "#D4A63C",
+        "tab_active_background": "#0F3D2E",
+        "tab_active_border": "#D4A63C",
+        "tab_inactive_text": "#000000",
+        "tab_inactive_background": "",
+        "tab_inactive_border": "#D4A63C",
+        "footer_button_text": "",
+        "footer_button_background": "",
+        "footer_button_border": "#FFFFFF",
         "show_vendor": true,
         "show_rating": true,
         "quick_add": "standard",
@@ -361,6 +372,17 @@
       "settings": {
         "description": "What Everyone's Reaching For",
         "heading": "VIRAL PICKS 🍒",
+        "heading_color": "",
+        "subheading_color": "",
+        "tab_active_text": "#D4A63C",
+        "tab_active_background": "#0F3D2E",
+        "tab_active_border": "#D4A63C",
+        "tab_inactive_text": "#000000",
+        "tab_inactive_background": "",
+        "tab_inactive_border": "#D4A63C",
+        "footer_button_text": "",
+        "footer_button_background": "",
+        "footer_button_border": "#FFFFFF",
         "show_vendor": true,
         "show_rating": true,
         "quick_add": "standard",
@@ -379,8 +401,8 @@
         "products_per_view_tablet": 3,
         "products_per_view_desktop": 4,
         "item_gap": 16,
-        "padding_top": 0,
-        "padding_bottom": 36
+        "padding_top": 16,
+        "padding_bottom": 16
       }
     },
     "collection_list_slider_ADjdfJ": {
