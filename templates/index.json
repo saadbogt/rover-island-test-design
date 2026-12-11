@@ -12,18 +12,18 @@
     "custom_carousel_banner_P3jKjA": {
       "type": "custom-carousel-banner",
       "blocks": {
-        "image_wmUba8": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/Arencia_Seasonal_Sale_Red_Ribbon.png",
-            "link": "shopify://collections/arencia"
-          }
-        },
         "image_JfV6zB": {
           "type": "image",
           "settings": {
             "image": "shopify://shop_images/Premium_Christmas_Sale_K-Beauty_Banner.png",
             "link": "shopify://collections/black-friday"
+          }
+        },
+        "image_wmUba8": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Arencia_Seasonal_Sale_Red_Ribbon.png",
+            "link": "shopify://collections/arencia"
           }
         },
         "image_Q8c4RK": {
@@ -113,8 +113,8 @@
         }
       },
       "block_order": [
-        "image_wmUba8",
         "image_JfV6zB",
+        "image_wmUba8",
         "image_Q8c4RK",
         "image_gNCMLf",
         "image_kLqbMP",
@@ -150,8 +150,8 @@
       "name": "Bundles & Offers",
       "settings": {
         "collection": "black-friday",
-        "description": "K beauty's Biggest SALE of the Year",
-        "heading": "BLACK FRIDAY SALE IS LIVE ⚡",
+        "description": "K-BEAUTY'S BIGGEST GIFTING SEASON",
+        "heading": "CHRISTMAS SALE IS LIVE 🎄",
         "link_label": "Show more",
         "show_vendor": true,
         "show_rating": true,
@@ -207,19 +207,19 @@
       ],
       "name": "GLASS SKIN ROUTINE",
       "settings": {
-        "description": "Best Selling Products",
-        "heading": "HOT IN MARKET 🔥",
+        "description": "MOST GIFTED THIS SEASON",
+        "heading": "UNDER THE TREE 🎁",
         "heading_color": "",
         "subheading_color": "",
-        "tab_active_text": "#D4A63C",
-        "tab_active_background": "#0F3D2E",
-        "tab_active_border": "#D4A63C",
+        "tab_active_text": "#d4a63c",
+        "tab_active_background": "#0f3d2e",
+        "tab_active_border": "#d4a63c",
         "tab_inactive_text": "#000000",
         "tab_inactive_background": "",
-        "tab_inactive_border": "#D4A63C",
+        "tab_inactive_border": "#d4a63c",
         "footer_button_text": "",
         "footer_button_background": "",
-        "footer_button_border": "#FFFFFF",
+        "footer_button_border": "#ffffff",
         "show_vendor": true,
         "show_rating": true,
         "quick_add": "standard",
@@ -371,18 +371,18 @@
       "name": "VIRAL PICKS",
       "settings": {
         "description": "What Everyone's Reaching For",
-        "heading": "VIRAL PICKS 🍒",
+        "heading": "ON EVERY WISHLIST ✨",
         "heading_color": "",
         "subheading_color": "",
-        "tab_active_text": "#D4A63C",
-        "tab_active_background": "#0F3D2E",
-        "tab_active_border": "#D4A63C",
+        "tab_active_text": "#d4a63c",
+        "tab_active_background": "#0f3d2e",
+        "tab_active_border": "#d4a63c",
         "tab_inactive_text": "#000000",
         "tab_inactive_background": "",
-        "tab_inactive_border": "#D4A63C",
+        "tab_inactive_border": "#d4a63c",
         "footer_button_text": "",
         "footer_button_background": "",
-        "footer_button_border": "#FFFFFF",
+        "footer_button_border": "#ffffff",
         "show_vendor": true,
         "show_rating": true,
         "quick_add": "standard",
@@ -464,7 +464,7 @@
       "name": "POPULAR BRANDS",
       "settings": {
         "page_width": true,
-        "heading": "BUZZ IN THE MARKET 🧺",
+        "heading": "BRAND WORTH WRAPPING 🎀",
         "heading_size_mobile": 24,
         "heading_size_tablet": 32,
         "heading_size_desktop": 40,
@@ -491,7 +491,7 @@
     "collection_slider_DFm7KK": {
       "type": "collection-slider",
       "custom_css": [
-        ".page-width {background-color: #fee7e2; border-radius: 15px;}",
+        ".page-width {background-color: #ffd6ce; border-radius: 15px;}",
         ".product-card-wrapper {background-color: white; padding: 20px; border-radius: 15px;}",
         "@media screen and (max-width: 749px) {.product-card-wrapper {padding: 10px; border-radius: 10px; } .card__vendor-link {font-size: 11px; }}"
       ],
@@ -499,7 +499,7 @@
       "settings": {
         "collection": "clearance-sale",
         "description": "LIMITED TIME OFFER, GRAB YOURS NOW",
-        "heading": "CLEARANCE SALE ⚡",
+        "heading": "CHRISTMAS CLEARANCE ❄️",
         "link_label": "Show more",
         "show_vendor": true,
         "show_rating": true,
