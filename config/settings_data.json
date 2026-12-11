@@ -322,13 +322,13 @@
       },
       "scheme-0dea5bb8-7228-4275-958b-05a803b41412": {
         "settings": {
-          "background": "#0F3D2E",
+          "background": "#0f3d2e",
           "background_gradient": "",
-          "text": "#D4A63C",
+          "text": "#d4a63c",
           "button": "#ffffff",
-          "button_label": "#0F3D2E",
+          "button_label": "#0f3d2e",
           "secondary_button_label": "#ffffff",
-          "shadow": "#0F3D2E"
+          "shadow": "#0f3d2e"
         }
       }
     }
@@ -531,7 +531,9 @@
       ".product-card-wrapper .rating-star {/* Star size */ --font-size: 1.2; /* increase/decrease for bigger/smaller stars */ --color-rating-star: #f5a623; /* Spacing between individual stars */ --letter-spacing: 0.2; font-family: \"Potta One\", cursive;}",
       ".wa__btn_popup .wa__btn_popup_txt {-webkit-border-radius: 14px !important;}",
       ".menu-drawer-container {z-index: 100000000 !important;}",
-      "#judgeme_product_reviews {max-width: 1440px !important;}"
+      "#judgeme_product_reviews {max-width: 1440px !important;}",
+      "/* collection button */#HeaderMenu-christmas-sale-up-to-50-off {border-radius: 20px; background-color: #c0162b; color: white;}",
+      "#HeaderDrawer-christmas-sale-up-to-50-off {background-color: #c0162b; color: white;}"
     ]
   }
 }
