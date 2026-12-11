@@ -68,9 +68,7 @@
         ".mega-menu__link--level-2 {font-size: 20px; font-weight: 500 !important;}",
         ".header--top-center .mega-menu__list > li {flex-grow: 1;}",
         ".link:hover {text-decoration: none;}",
-        ".menu-drawer__menu > li {border-bottom: 1px solid #80808036;}",
-        "a#HeaderMenu-black-friday-up-to-50-off {background-color: #fc83bf; font-weight: 700;}",
-        "a#HeaderDrawer-black-friday-up-to-50-off {background-color: #fc83bf; font-weight: 700;}"
+        ".menu-drawer__menu > li {border-bottom: 1px solid #80808036;}"
       ],
       "settings": {
         "logo_position": "top-center",
@@ -79,8 +77,8 @@
         "menu_type_desktop": "mega",
         "sticky_header_type": "reduce-logo-size",
         "show_line_separator": true,
-        "color_scheme": "scheme-31478177-fb35-4588-b443-9c04388809ed",
-        "menu_color_scheme": "scheme-31478177-fb35-4588-b443-9c04388809ed",
+        "color_scheme": "scheme-1",
+        "menu_color_scheme": "scheme-1",
         "enable_country_selector": true,
         "enable_language_selector": true,
         "enable_customer_avatar": true,

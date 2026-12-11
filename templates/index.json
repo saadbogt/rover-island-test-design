@@ -15,35 +15,35 @@
         "image_wmUba8": {
           "type": "image",
           "settings": {
-            "image": "shopify://shop_images/Rover-Island-Arencia-Black-Friday.png",
+            "image": "shopify://shop_images/Arencia_Seasonal_Sale_Red_Ribbon.png",
             "link": "shopify://collections/arencia"
           }
         },
         "image_JfV6zB": {
           "type": "image",
           "settings": {
-            "image": "shopify://shop_images/Black_Friday_Banner_2026.jpg",
+            "image": "shopify://shop_images/Premium_Christmas_Sale_K-Beauty_Banner.png",
             "link": "shopify://collections/black-friday"
           }
         },
         "image_Q8c4RK": {
           "type": "image",
           "settings": {
-            "image": "shopify://shop_images/Medicube_Vanilla_Mist_and_Deodorant.jpg",
+            "image": "shopify://shop_images/Medicube_Vanilla_Christmas_Deals.png",
             "link": "shopify://products/medicube-fresh-that-lasts-deodorant-83g-pack-of-2"
           }
         },
         "image_gNCMLf": {
           "type": "image",
           "settings": {
-            "image": "shopify://shop_images/FINO_BUNDLE_BLACK_FRIDAY_NEW.jpg",
+            "image": "shopify://shop_images/Fino_products_nestled_in_fresh_winter_snow.png",
             "link": "shopify://products/shiseido-fino-premium-touch-4-piece-hair-care-set"
           }
         },
         "image_kLqbMP": {
           "type": "image",
           "settings": {
-            "image": "shopify://shop_images/Make_Up_Collection.jpg",
+            "image": "shopify://shop_images/Makeup_Collection_Christmas_Deals.png",
             "link": "shopify://collections/black-friday"
           }
         },
@@ -141,8 +141,10 @@
     "collection_slider_9VzcJX": {
       "type": "collection-slider",
       "custom_css": [
-        ".page-width {background-color: #fc83bf; border-radius: 15px;}",
+        ".page-width {background-color: #0f3d2e; border-radius: 15px;}",
         ".product-card-wrapper {background-color: white; padding: 20px; border-radius: 15px;}",
+        ".tabbed-collection__description,.tabbed-collection__footer a {color: #d4a63c;}",
+        ".tabbed-collection__heading {color: white;}",
         "@media screen and (max-width: 749px) {.product-card-wrapper {padding: 10px; border-radius: 10px; } .card__vendor-link {font-size: 11px; }}"
       ],
       "name": "Bundles & Offers",
@@ -295,6 +297,9 @@
         "collection_MnfJtG",
         "collection_y3fahN"
       ],
+      "custom_css": [
+        ".page-width {background-color: #eef4f1; border-radius: 15px;}"
+      ],
       "name": "Main Categories",
       "settings": {
         "page_width": true,
@@ -318,8 +323,8 @@
         "items_per_view_tablet": 6,
         "items_per_view_desktop": 6,
         "item_gap": 16,
-        "padding_top": 0,
-        "padding_bottom": 36
+        "padding_top": 16,
+        "padding_bottom": 16
       }
     },
     "tabbed_collection_C8TPcq": {
