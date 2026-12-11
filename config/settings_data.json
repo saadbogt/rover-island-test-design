@@ -9,8 +9,8 @@
  */
 {
   "current": {
-    "logo": "shopify://shop_images/Rover_Island_Logo.png",
-    "logo_width": 120,
+    "logo": "shopify://shop_images/Rover-Christmas-Gold-Smooth-Loop.gif",
+    "logo_width": 140,
     "favicon": "shopify://shop_images/1790000044136-RoverISLANDPurpleandwhite.png",
     "type_header_font": "plus_jakarta_sans_n4",
     "heading_scale": 100,
@@ -532,7 +532,7 @@
       ".wa__btn_popup .wa__btn_popup_txt {-webkit-border-radius: 14px !important;}",
       ".menu-drawer-container {z-index: 100000000 !important;}",
       "#judgeme_product_reviews {max-width: 1440px !important;}",
-      "/* collection button */#HeaderMenu-christmas-sale-up-to-50-off {border-radius: 20px; font-weight: 700; background-color: #c0162b; color: white;}",
+      " /* collection button */#HeaderMenu-christmas-sale-up-to-50-off {border-radius: 20px; font-weight: 700; background-color: #c0162b; color: white;}",
       "#HeaderDrawer-christmas-sale-up-to-50-off {background-color: #c0162b; font-weight: 700; color: white;}"
     ]
   }
