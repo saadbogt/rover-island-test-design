@@ -21,54 +21,6 @@
     line-height: {{ section.settings.heading_line_height }};
   }
 
-  .section-{{ section.id }}-typography .tabbed-collection__heading {
-    {%- if section.settings.heading_color != blank %}
-      color: {{ section.settings.heading_color }};
-    {%- endif %}
-  }
-
-  .section-{{ section.id }}-typography .tabbed-collection__description {
-    {%- if section.settings.subheading_color != blank %}
-      color: {{ section.settings.subheading_color }};
-    {%- endif %}
-  }
-
-  .section-{{ section.id }}-typography .tabbed-collection__tab-btn[aria-selected="true"] {
-    {%- if section.settings.tab_active_text != blank %}
-      color: {{ section.settings.tab_active_text }};
-    {%- endif %}
-    {%- if section.settings.tab_active_background != blank %}
-      background-color: {{ section.settings.tab_active_background }};
-    {%- endif %}
-    {%- if section.settings.tab_active_border != blank %}
-      border: 1px solid {{ section.settings.tab_active_border }};
-    {%- endif %}
-  }
-
-  .section-{{ section.id }}-typography .tabbed-collection__tab-btn[aria-selected="false"] {
-    {%- if section.settings.tab_inactive_text != blank %}
-      color: {{ section.settings.tab_inactive_text }};
-    {%- endif %}
-    {%- if section.settings.tab_inactive_background != blank %}
-      background-color: {{ section.settings.tab_inactive_background }};
-    {%- endif %}
-    {%- if section.settings.tab_inactive_border != blank %}
-      border: 1px solid {{ section.settings.tab_inactive_border }};
-    {%- endif %}
-  }
-
-  .section-{{ section.id }}-typography .tabbed-collection__footer a.link {
-    {%- if section.settings.footer_button_text != blank %}
-      color: {{ section.settings.footer_button_text }};
-    {%- endif %}
-    {%- if section.settings.footer_button_background != blank %}
-      background-color: {{ section.settings.footer_button_background }};
-    {%- endif %}
-    {%- if section.settings.footer_button_border != blank %}
-      border: 1px solid {{ section.settings.footer_button_border }};
-    {%- endif %}
-  }
-
   @media screen and (min-width: 750px) {
     .section-{{ section.id }}-padding {
       padding-top: {{ section.settings.padding_top }}px;
@@ -437,73 +389,6 @@
       "id": "heading",
       "label": "Heading",
       "default": "VIRAL PICKS 🍒"
-    },
-    {
-      "type": "header",
-      "content": "Heading colors"
-    },
-    {
-      "type": "color",
-      "id": "heading_color",
-      "label": "Heading text"
-    },
-    {
-      "type": "color",
-      "id": "subheading_color",
-      "label": "Subheading text"
-    },
-    {
-      "type": "header",
-      "content": "Collection tab colors"
-    },
-    {
-      "type": "color",
-      "id": "tab_active_text",
-      "label": "Active tab text"
-    },
-    {
-      "type": "color",
-      "id": "tab_active_background",
-      "label": "Active tab background"
-    },
-    {
-      "type": "color",
-      "id": "tab_active_border",
-      "label": "Active tab border"
-    },
-    {
-      "type": "color",
-      "id": "tab_inactive_text",
-      "label": "Inactive tab text"
-    },
-    {
-      "type": "color",
-      "id": "tab_inactive_background",
-      "label": "Inactive tab background"
-    },
-    {
-      "type": "color",
-      "id": "tab_inactive_border",
-      "label": "Inactive tab border"
-    },
-    {
-      "type": "header",
-      "content": "Footer button colors"
-    },
-    {
-      "type": "color",
-      "id": "footer_button_text",
-      "label": "Show more text"
-    },
-    {
-      "type": "color",
-      "id": "footer_button_background",
-      "label": "Show more background"
-    },
-    {
-      "type": "color",
-      "id": "footer_button_border",
-      "label": "Show more border"
     },
     {
       "type": "header",
