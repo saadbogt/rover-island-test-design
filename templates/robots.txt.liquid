@@ -8,6 +8,7 @@
   {%- if group.user_agent.value == '*' -%}
     {{ 'Disallow: /collections/*.atom$' }}
     {{ 'Disallow: /blogs/*.atom$' }}
+    {{ 'Disallow: /collections/*filter*' }}
   {%- endif -%}
 
   {%- if group.sitemap != blank -%}
