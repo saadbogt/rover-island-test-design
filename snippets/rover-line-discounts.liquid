@@ -1,0 +1,42 @@
+{%- comment -%}
+  Rover Island — what came off this line.
+
+  Shopify names a discount for the merchant's own reports, so the name tends
+  to explain the rule ("Gift Tier 2 — 2 free gifts over AED 350"). A shopper
+  only needs to know what it is and what it took off, so the label can be
+  overridden in the theme editor and the amount does the rest.
+
+  A discount worth nothing on this line says nothing, so it is left out.
+
+  Accepts:
+  - item: {Object} the cart line item
+  - label: {String} optional wording to use in place of the discount's name
+
+  Usage: {% render 'rover-line-discounts', item: item, label: section.settings.rover_discount_label %}
+{%- endcomment -%}
+{%- liquid
+  assign shown = 0
+  for allocation in item.line_level_discount_allocations
+    if allocation.amount > 0
+      assign shown = shown | plus: 1
+    endif
+  endfor
+-%}
+{%- if shown > 0 -%}
+  <ul class="rover-line-discounts list-unstyled" role="list" aria-label="{{ 'customer.order.discount' | t }}">
+    {%- for allocation in item.line_level_discount_allocations -%}
+      {%- if allocation.amount > 0 -%}
+        <li class="rover-line-discounts__item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12.6 3H20a1 1 0 0 1 1 1v7.4a1 1 0 0 1-.3.7l-8.6 8.6a1 1 0 0 1-1.4 0l-7.4-7.4a1 1 0 0 1 0-1.4l8.6-8.6a1 1 0 0 1 .7-.3z"/>
+            <path d="M16.5 7.5h.01"/>
+          </svg>
+          <span>
+            {%- if label != blank -%}{{ label }}{%- else -%}{{ allocation.discount_application.title | escape }}{%- endif -%}
+          </span>
+          <span class="rover-line-discounts__amount">(&minus;{{ allocation.amount | money }})</span>
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  </ul>
+{%- endif -%}

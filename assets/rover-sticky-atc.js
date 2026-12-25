@@ -40,6 +40,10 @@
 
       this.ready = true;
       this.btn = this.querySelector('[data-btn]');
+      this.priceOut = this.querySelector('[data-price]');
+      this.metaOut = this.querySelector('[data-meta]');
+      this.priceSrc = document.getElementById(`price-${this.dataset.section}`);
+      this.metaSrc = document.querySelector('.rover-delivery__estimate');
       this.label = this.querySelector('[data-label]');
       this.spinner = this.querySelector('.loading__spinner');
       this.variants = new Map(this.cfg.variants.map((v) => [String(v.id), v]));
@@ -59,12 +63,22 @@
         characterData: true,
       });
 
+      this.extrasMo = new MutationObserver(() => this.syncExtras());
+      [this.priceSrc, this.metaSrc].forEach((node) => {
+        if (node) this.extrasMo.observe(node, { childList: true, subtree: true, characterData: true });
+      });
+
       this.ro = new ResizeObserver(() => {
         if (this.updateHeight() && this.mq.matches) this.observeSource();
       });
       this.ro.observe(this);
 
-      this.mq = window.matchMedia(`(max-width: ${parseInt(this.dataset.maxWidth, 10) || 749}px)`);
+      this.mq = window.matchMedia(
+        this.dataset.desktop === 'true'
+          ? '(min-width: 0px)'
+          : `(max-width: ${parseInt(this.dataset.maxWidth, 10) || 749}px)`
+      );
+      this.syncExtras();
       this.mq.addEventListener('change', this.onMq);
       this.onMq();
     }
@@ -76,6 +90,7 @@
       this.mq.removeEventListener('change', this.onMq);
       this.mo.disconnect();
       this.ro.disconnect();
+      this.extrasMo?.disconnect();
       this.io?.disconnect();
       ROOT.classList.remove('rover-sticky-atc-visible');
       ROOT.style.removeProperty('--rover-sticky-atc-h');
@@ -132,6 +147,25 @@
       this.btn.classList.toggle('loading', busy); // reuses the theme's own loading styles
       this.spinner?.classList.toggle('hidden', !busy);
       if (text && this.label.textContent !== text) this.label.textContent = text;
+      this.syncExtras();
+    }
+
+    // The wide bar repeats the price and the delivery promise. Both are copied
+    // from the page, so a variant change or the countdown ticking over reaches
+    // the bar with no second source of truth.
+    syncExtras() {
+      if (this.priceOut && this.priceSrc) {
+        const html = this.priceSrc.innerHTML;
+        if (this.priceOut.dataset.from !== html) {
+          this.priceOut.innerHTML = html;
+          this.priceOut.dataset.from = html;
+        }
+      }
+      if (this.metaOut && this.metaSrc) {
+        const line = norm(this.metaSrc.textContent);
+        this.metaOut.hidden = !line;
+        if (line && this.metaOut.textContent !== line) this.metaOut.textContent = line;
+      }
     }
 
     // Interaction signal only. Do NOT map this to AddToCart in Meta/TikTok:
@@ -154,7 +188,6 @@
           product_id: String(this.cfg.productId),
           variant_id: String(v.id || ''),
           sku: v.sku,
-          barcode: v.barcode,
         });
         const payload = {
           placement: 'mobile_sticky_button',
@@ -180,4 +213,111 @@
       if (el.dataset.section === e.detail.sectionId) el.remove();
     });
   });
+})();
+/**
+ * Sticky bar quantity stepper.
+ *
+ * Deliberately NOT part of the form: a second field named "quantity" would be
+ * submitted alongside the real one. Instead every change is written into the
+ * page's own quantity input and a change event is dispatched, so Dawn's
+ * quantity-input element, the price-per-item logic and the cart all behave
+ * exactly as if the shopper had used the normal selector.
+ */
+(() => {
+  const mainFieldFor = (host) => document.getElementById(`Quantity-${host.dataset.section}`);
+
+  const clamp = (value, main, field) => {
+    const min = Number(main?.min || field.min || 1) || 1;
+    const max = Number(main?.max) || Infinity;
+    return Math.min(max, Math.max(min, value));
+  };
+
+  const push = (host, value) => {
+    const field = host.querySelector('[data-qty-input]');
+    const main = mainFieldFor(host);
+    if (!field) return;
+    const next = clamp(value, main, field);
+    field.value = next;
+    if (main && main.value !== String(next)) {
+      main.value = next;
+      main.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  };
+
+  document.addEventListener('click', (event) => {
+    const step = event.target.closest?.('[data-qty-step]');
+    const host = step?.closest('rover-sticky-atc');
+    if (!host) return;
+    const field = host.querySelector('[data-qty-input]');
+    push(host, (Number(field.value) || 1) + Number(step.dataset.qtyStep));
+  });
+
+  document.addEventListener('change', (event) => {
+    const target = event.target;
+    if (!target?.closest) return;
+
+    const sticky = target.closest('[data-qty-input]');
+    if (sticky) {
+      const host = sticky.closest('rover-sticky-atc');
+      if (host) push(host, Number(sticky.value) || 1);
+      return;
+    }
+
+    if (!target.classList?.contains('quantity__input')) return;
+    document.querySelectorAll('rover-sticky-atc [data-qty-input]').forEach((field) => {
+      const host = field.closest('rover-sticky-atc');
+      if (host && mainFieldFor(host) === target) field.value = target.value;
+    });
+  });
+})();
+
+/* The bar's variant picker does not own the choice. It sets the page's own
+   option controls and lets the theme do the rest, so price, gallery,
+   availability and tracking behave exactly as they do higher up the page. */
+(() => {
+  const bar = document.querySelector("rover-sticky-atc");
+  const select = bar && bar.querySelector("[data-variant-select]");
+  if (!select) return;
+
+  let variants = [];
+  try {
+    variants = JSON.parse(bar.querySelector("[data-config]")?.textContent || "{}").variants || [];
+  } catch { variants = []; }
+
+  const idField = () => document.querySelector(".product [name=id]")
+    || document.querySelector("form[action*=\"/cart/add\"] [name=id]");
+
+  select.addEventListener("change", () => {
+    const chosen = variants.find((v) => String(v.id) === select.value);
+    const picker = document.querySelector("variant-selects");
+    if (!chosen || !picker) return;
+
+    const groups = [...picker.querySelectorAll("select, fieldset")];
+    (chosen.options || []).forEach((value, i) => {
+      const group = groups[i];
+      if (!group) return;
+      if (group.tagName === "SELECT") {
+        const match = [...group.options].find((o) => o.value === value);
+        if (match) group.value = match.value;
+      } else {
+        const radio = [...group.querySelectorAll("input[type=radio]")].find((r) => r.value === value);
+        if (radio) radio.checked = true;
+      }
+    });
+    (groups[groups.length - 1] || picker).dispatchEvent(new Event("change", { bubbles: true }));
+  });
+
+  // Follow a change made higher up the page.
+  let last = idField()?.value;
+  const follow = () => {
+    const value = idField()?.value;
+    if (!value || value === last) return;
+    last = value;
+    if (select.value !== value) select.value = value;
+  };
+  let timer;
+  const schedule = () => { clearTimeout(timer); timer = setTimeout(follow, 60); };
+  document.addEventListener("change", schedule);
+  const host = document.querySelector("product-info");
+  if (host) new MutationObserver(schedule).observe(host, { childList: true, subtree: true });
 })();

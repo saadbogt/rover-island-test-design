@@ -1,0 +1,182 @@
+{%- comment -%}
+  Rover Island — Reward progress bar (markup + maths)
+
+  Shows how far the cart is from free delivery and gift goals. Everything is worked
+  out here in Liquid, so money formatting, currency and markets are handled by Shopify
+  and the JavaScript only has to swap this HTML in after a cart change.
+
+  Settings (Theme settings → Reward Progress Bar):
+  - rover_reward_enabled
+  - rover_reward_tier_1/2/3_amount, _label, _icon
+  - rover_reward_message, rover_reward_message_complete, rover_reward_note
+  Tier 1 prefers the market metafield custom.cart_progress_threshold_number when set,
+  so the single-goal cart bar and this bar never disagree.
+
+  The markers sit in an evenly spaced grid, so the fill is interpolated per segment:
+  a tier marker at column i sits at ((i + 0.5) / tier_count) of the width.
+
+  Usage:
+  {% render 'rover-reward-bar' %}
+{%- endcomment -%}
+
+{%- if settings.rover_reward_enabled -%}
+  {%- liquid
+    assign sep = '~|~'
+
+    assign tier_1 = settings.rover_reward_tier_1_amount | default: 0
+    assign market_threshold = localization.market.metafields.custom.cart_progress_threshold_number
+    if market_threshold != blank and market_threshold > 0
+      assign tier_1 = market_threshold
+    endif
+    assign tier_2 = settings.rover_reward_tier_2_amount | default: 0
+    assign tier_3 = settings.rover_reward_tier_3_amount | default: 0
+
+    assign amount_list = ''
+    assign label_list = ''
+    assign icon_list = ''
+
+    if tier_1 > 0
+      assign amount_list = amount_list | append: tier_1 | append: sep
+      assign label_list = label_list | append: settings.rover_reward_tier_1_label | append: sep
+      assign icon_list = icon_list | append: settings.rover_reward_tier_1_icon | append: sep
+    endif
+    if tier_2 > 0
+      assign amount_list = amount_list | append: tier_2 | append: sep
+      assign label_list = label_list | append: settings.rover_reward_tier_2_label | append: sep
+      assign icon_list = icon_list | append: settings.rover_reward_tier_2_icon | append: sep
+    endif
+    if tier_3 > 0
+      assign amount_list = amount_list | append: tier_3 | append: sep
+      assign label_list = label_list | append: settings.rover_reward_tier_3_label | append: sep
+      assign icon_list = icon_list | append: settings.rover_reward_tier_3_icon | append: sep
+    endif
+
+    assign amounts = amount_list | split: sep
+    assign labels = label_list | split: sep
+    assign icons = icon_list | split: sep
+    assign tier_count = amounts.size
+  -%}
+
+  {%- if tier_count > 0 -%}
+    {%- liquid
+      capture rover_eligible_total
+        render "rover-reward-total"
+      endcapture
+      assign total = rover_eligible_total | plus: 0
+      assign reached = 0
+      assign next_index = -1
+
+      for amount in amounts
+        assign tier_cents = amount | times: 100
+        if total >= tier_cents
+          assign reached = reached | plus: 1
+        elsif next_index == -1
+          assign next_index = forloop.index0
+        endif
+      endfor
+
+      assign step = 100.00 | divided_by: tier_count
+      assign half_step = step | divided_by: 2.00
+
+      if next_index == -1
+        assign percent = 100
+        assign remaining = 0
+        assign next_goal = ''
+        assign message_icon = 'star'
+      else
+        assign upper_value = amounts[next_index] | times: 100
+        assign upper_pct = next_index | times: step | plus: half_step
+
+        if next_index == 0
+          assign lower_value = 0
+          assign lower_pct = 0
+        else
+          assign prev_index = next_index | minus: 1
+          assign lower_value = amounts[prev_index] | times: 100
+          assign lower_pct = prev_index | times: step | plus: half_step
+        endif
+
+        assign span = upper_value | minus: lower_value
+        if span > 0
+          assign ratio = total | minus: lower_value | times: 1.00 | divided_by: span
+          assign percent = upper_pct | minus: lower_pct | times: ratio | plus: lower_pct
+        else
+          assign percent = upper_pct
+        endif
+
+        assign remaining = upper_value | minus: total
+        assign next_goal = labels[next_index]
+        assign message_icon = icons[next_index]
+      endif
+
+      assign percent = percent | at_least: 0 | at_most: 100 | round: 1
+      assign remaining_formatted = remaining | money_without_trailing_zeros
+      assign message = settings.rover_reward_message | replace: '[amount]', remaining_formatted | replace: '[goal]', next_goal
+
+      assign fill_color = settings.rover_reward_accent
+    -%}
+
+    <div
+      class="rover-reward{% if next_index == -1 %} rover-reward--complete{% endif %}"
+      data-rrb-root
+      data-reached="{{ reached }}"
+      data-next-goal="{{ next_goal | escape }}"
+      style="--rover-reward-columns: {{ tier_count }};{% if fill_color != blank %} --rover-reward-fill: {{ fill_color }};{% endif %}"
+    >
+      <p class="rover-reward__message" aria-live="polite">
+        <span class="rover-reward__message-icon">
+          {%- render 'rover-reward-icon', name: message_icon, reached: false -%}
+        </span>
+        <span>
+          {%- if next_index == -1 -%}
+            {{ settings.rover_reward_message_complete }}
+          {%- else -%}
+            {{ message }}
+          {%- endif -%}
+        </span>
+      </p>
+
+      <div class="rover-reward__graph">
+        <div
+          class="rover-reward__track"
+          role="progressbar"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="{{ percent | round }}"
+          aria-label="{{ 'rover.reward_bar.progress_label' | t }}"
+        >
+          <span class="rover-reward__fill" style="width: {{ percent }}%;"></span>
+        </div>
+
+        <ol class="rover-reward__tiers" role="list">
+          {%- for amount in amounts -%}
+            {%- liquid
+              assign index = forloop.index0
+              assign tier_cents = amount | times: 100
+              assign is_reached = false
+              if total >= tier_cents
+                assign is_reached = true
+              endif
+            -%}
+            <li class="rover-reward__tier{% if is_reached %} is-reached{% endif %}{% if index == next_index %} is-next{% endif %}">
+              <span class="rover-reward__icon">
+                {%- if index == next_index -%}
+                  <span class="rover-reward__pulse" aria-hidden="true"></span>
+                {%- endif -%}
+                {%- render 'rover-reward-icon', name: icons[index], reached: is_reached -%}
+              </span>
+              <span class="rover-reward__tier-text">
+                <bdi class="rover-reward__amount">{{ tier_cents | money_without_trailing_zeros }}</bdi>
+                <span class="rover-reward__label">{{ labels[index] }}</span>
+              </span>
+            </li>
+          {%- endfor -%}
+        </ol>
+      </div>
+
+      {%- if settings.rover_reward_note != blank -%}
+        <p class="rover-reward__note">{{ settings.rover_reward_note }}</p>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+{%- endif -%}

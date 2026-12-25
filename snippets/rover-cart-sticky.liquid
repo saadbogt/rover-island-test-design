@@ -1,0 +1,26 @@
+{%- comment -%}
+  Rover Island — the phone's checkout bar.
+
+  On a phone the summary sits below two screens of products, so the total and
+  the way out of the cart are pinned to the bottom instead. The saving rides
+  with the total because that is the number that makes the tap worth it.
+
+  Usage: {% render 'rover-cart-sticky' %}
+{%- endcomment -%}
+{%- if cart != empty -%}
+  <div class="rover-cart-sticky">
+    <div class="rover-cart-sticky__inner">
+      <div class="rover-cart-sticky__figures">
+        <span class="rover-cart-sticky__label">{{ 'sections.cart.rover_summary_total' | t }}</span>
+        <span class="rover-cart-sticky__total">{{ cart.total_price | money }}</span>
+        {%- if total_savings > 0 -%}
+          {%- assign saved = total_savings | money -%}
+          <span class="rover-cart-sticky__save">{{ 'sections.cart.rover_you_save' | t: amount: saved }}</span>
+        {%- endif -%}
+      </div>
+      <button type="submit" name="checkout" form="cart" class="button rover-cart-sticky__btn">
+        {{ 'sections.cart.checkout' | t }}
+      </button>
+    </div>
+  </div>
+{%- endif -%}

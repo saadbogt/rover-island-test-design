@@ -142,6 +142,16 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
   }
 
   getSectionsToRender() {
+    // Rover Island: any element marked data-rover-section is rendered inside this same
+    // cart request, so the reward bar and the gift picker update in one round trip
+    // instead of a second fetch of their own. Elements that are not on the page are
+    // simply not listed, so this can never ask Dawn to render into a missing node.
+    const roverSections = Array.from(document.querySelectorAll('[data-rover-section][id]')).map((element) => ({
+      id: element.id,
+      section: element.dataset.roverSection,
+      selector: element.tagName.toLowerCase(),
+    }));
+
     return [
       {
         id: 'main-cart-items',
@@ -163,7 +173,7 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
         section: document.getElementById('main-cart-footer').dataset.id,
         selector: '.js-contents',
       },
-    ];
+    ].concat(roverSections).slice(0, 5);
   }
 
   updateQuantity(line, quantity, event, name, variantId) {
@@ -306,6 +316,12 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
 // CUSTOM PROGRESS BAR ---------------------------------------------------------START----------------------------------
 updateProgressBar(cartTotal, itemCount) {
   const progressWrapper = document.getElementById('cart-progress-wrapper');
+
+  // The old single-goal bar is not rendered on the cart page any more, so there is
+  // nothing to update there. Without this guard the lines below read .dataset of null,
+  // the whole cart update promise rejects, and Dawn shows
+  // "There was an error while updating your cart" on every quantity change.
+  if (!progressWrapper) return;
 
   const currencyFormat = progressWrapper.dataset.currencyFormat;
   const progressThreshold = parseInt(progressWrapper.dataset.threshold, 10);

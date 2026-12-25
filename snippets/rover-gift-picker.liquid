@@ -1,0 +1,106 @@
+{%- comment -%}
+  Rover Island — free gift picker.
+
+  Gifts are never added automatically: the customer chooses, exactly as the reward bar
+  promises. A gift only becomes free because of the matching Buy X Get Y automatic
+  discount in Shopify, so the tiers here and the discounts there must agree.
+
+  Settings (Theme settings > Reward Progress Bar > Free gifts):
+  rover_gift_collection, rover_reward_tier_1/2/3_gifts, and the labels below.
+
+  Usage:
+  {% render 'rover-gift-picker' %}
+{%- endcomment -%}
+
+{%- liquid
+  assign gift_collection = collections[settings.rover_gift_collection]
+
+  capture rover_allowed
+    render 'rover-gift-allowance'
+  endcapture
+  assign allowed = rover_allowed | plus: 0
+
+  assign chosen = 0
+  for item in cart.items
+    if item.product.tags contains 'free-gift'
+      assign chosen = chosen | plus: item.quantity
+    endif
+  endfor
+-%}
+
+{%- if settings.rover_reward_enabled and allowed > 0 and gift_collection != blank and gift_collection.products_count > 0 -%}
+  {%- liquid
+    assign banner_template = settings.rover_gift_unlocked_message
+    if allowed > 1 and settings.rover_gift_unlocked_message_plural != blank
+      assign banner_template = settings.rover_gift_unlocked_message_plural
+    endif
+    assign banner = banner_template | replace: '[count]', allowed
+    assign counter = settings.rover_gift_counter | replace: '[chosen]', chosen | replace: '[allowed]', allowed
+    assign remaining = allowed | minus: chosen
+  -%}
+
+  <div class="rover-gift" data-rgp-root data-allowed="{{ allowed }}" data-chosen="{{ chosen }}">
+    {%- if remaining > 0 and banner != blank -%}
+      <p class="rover-gift__banner" aria-live="polite">{{ banner }}</p>
+    {%- endif -%}
+
+    <div class="rover-gift__head">
+      <h2 class="rover-gift__heading">{{ settings.rover_gift_heading }}</h2>
+      <p class="rover-gift__sub">
+        <span>{{ settings.rover_gift_subheading }}</span>
+        <span class="rover-gift__counter">{{ counter }}</span>
+      </p>
+    </div>
+
+    <ul class="rover-gift__list" role="list">
+      {%- for gift in gift_collection.products -%}
+        {%- liquid
+          assign variant = gift.selected_or_first_available_variant
+          assign in_cart = false
+          for item in cart.items
+            if item.variant_id == variant.id
+              assign in_cart = true
+            endif
+          endfor
+        -%}
+        {%- if variant != blank and variant.available or in_cart -%}
+          <li class="rover-gift__item{% if in_cart %} is-added{% endif %}">
+            <div class="rover-gift__media">
+              {%- if gift.featured_image -%}
+                {{
+                  gift.featured_image
+                  | image_url: width: 220
+                  | image_tag: loading: 'lazy', widths: '110,220', alt: gift.featured_image.alt | default: gift.title
+                }}
+              {%- endif -%}
+            </div>
+            <p class="rover-gift__title">{{ gift.title | remove: 'Free Gift: ' }}</p>
+            <p class="rover-gift__price">
+              <s>{{ variant.price | money_without_trailing_zeros }}</s>
+              <strong>{{ 0 | money_without_trailing_zeros }}</strong>
+            </p>
+            {%- if in_cart -%}
+              <button type="button" class="rover-gift__button is-added" disabled>
+                {{- settings.rover_gift_added -}}
+              </button>
+            {%- else -%}
+              <button
+                type="button"
+                class="rover-gift__button"
+                data-rgp-add
+                data-variant-id="{{ variant.id }}"
+                data-gift-title="{{ gift.title | escape }}"
+                data-gift-price="{{ variant.price | divided_by: 100.0 }}"
+                {% if remaining < 1 %}disabled{% endif %}
+              >
+                {{- settings.rover_gift_button -}}
+              </button>
+            {%- endif -%}
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+  </div>
+{%- endif -%}
+
+{%- render 'rover-gift-trim' -%}

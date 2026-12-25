@@ -1,0 +1,18 @@
+{%- comment -%}
+  Rover Island — Reward progress bar section.
+
+  This section exists so the bar can be re-rendered on its own through Shopify's
+  Section Rendering API (/?section_id=rover-reward-bar) after every cart change.
+  The bar is placed on the page as a product block, not as a section.
+{%- endcomment -%}
+
+<rover-reward-bar data-section-id="rover-reward-bar" data-currency="{{ cart.currency.iso_code }}">
+  {%- render 'rover-reward-bar' -%}
+</rover-reward-bar>
+
+{% schema %}
+{
+  "name": "Reward progress bar",
+  "settings": []
+}
+{% endschema %}

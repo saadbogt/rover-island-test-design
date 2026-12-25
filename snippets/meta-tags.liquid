@@ -15,7 +15,13 @@
 
 <meta property="og:site_name" content="{{ shop.name }}">
 <meta property="og:url" content="{{ og_url }}">
-<meta property="og:title" content="{{ og_title | escape }}">
+{%- liquid
+  assign rover_og_title = og_title
+  if settings.rover_variant_in_title and product.selected_variant != blank and product.has_only_default_variant == false
+    assign rover_og_title = og_title | append: ' - ' | append: product.selected_variant.title
+  endif
+-%}
+<meta property="og:title" content="{{ rover_og_title | escape }}">
 <meta property="og:type" content="{{ og_type }}">
 <meta property="og:description" content="{{ og_description | escape }}">
 

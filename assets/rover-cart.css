@@ -1,0 +1,658 @@
+/* Rover Island — cart
+   ----------------------------------------------------------------------
+   Dawn builds the cart as a table: media, details, quantity and total in
+   four columns, with a second total cell that swaps in on small screens.
+   That reads as a price list. A basket reads better as one card per line
+   with everything about that line stacked beside its photo, which is what
+   the design asks for, so the table parts are laid out as blocks and
+   re-assembled with grid. The table markup itself is untouched — Dawn's
+   quantity rules, line errors and section re-rendering all still work. */
+
+.rover-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 2.6rem;
+  padding: 0 1.1rem;
+  border-radius: 4rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.rover-status__icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.rover-status--block {
+  display: flex;
+  height: auto;
+  padding: 1rem 1.4rem;
+  border-radius: 1.2rem;
+  font-size: 1.3rem;
+  line-height: 1.8rem;
+  white-space: normal;
+}
+
+.rover-status--success { color: var(--rover-success); background: var(--rover-success-tint); }
+.rover-status--warning { color: var(--rover-warning); background: var(--rover-warning-tint); }
+.rover-status--error   { color: var(--rover-error);   background: var(--rover-error-tint); }
+.rover-status--info    { color: var(--rover-info);    background: var(--rover-info-tint); }
+
+/* One list, divided ----------------------------------------------------
+   Dawn lays the cart out as a table — media, details, quantity and total
+   in four columns, with a second total cell that swaps in on small
+   screens. That reads as a price list. A basket reads better as one card
+   whose lines are separated by a rule, with everything about a line
+   stacked beside its photo. The table markup itself is untouched, so
+   Dawn's quantity rules, line errors and section re-rendering still work.
+*/
+
+.cart-items,
+.cart-items > tbody,
+.cart-items > tbody > tr,
+.cart-items > tbody > tr > td {
+  display: block;
+  width: auto;
+  padding: 0;
+  border: 0;
+}
+
+.cart-items > thead {
+  display: none;
+}
+
+.cart-items {
+  padding: 0.4rem 2rem;
+  border: 0.1rem solid rgba(var(--color-foreground), 0.1);
+  border-radius: 2rem;
+  background: rgb(var(--color-background));
+}
+
+.cart-items > tbody > tr.cart-item {
+  display: grid;
+  grid-template-columns: 8.8rem minmax(0, 1fr);
+  column-gap: 1.8rem;
+  row-gap: 0;
+  align-items: start;
+  padding: 2rem 0;
+  border-bottom: 0.1rem solid rgba(var(--color-foreground), 0.08);
+}
+
+.cart-items > tbody > tr.cart-item:last-child {
+  border-bottom: 0;
+}
+
+/* 1 / -1 spans every row there turns out to be. Naming a count instead
+   makes the grid that many rows tall, and the empty ones still take
+   their share of the box. */
+.cart-item__media {
+  grid-column: 1;
+  grid-row: 1 / -1;
+}
+
+.cart-item > td:not(.cart-item__media) {
+  grid-column: 2;
+}
+
+/* Dawn keeps two total cells and swaps them by width. Both go: the line
+   total is said in words under the price instead. The vendor goes too —
+   the brand is already the first words of the title. */
+.cart-item__totals,
+.cart-item__details > .caption-with-letter-spacing {
+  display: none !important;
+}
+
+.cart-item__image-container {
+  width: 8.8rem;
+  height: 8.8rem;
+  overflow: hidden;
+  border-radius: 1.2rem;
+  background: rgba(var(--color-foreground), 0.04);
+}
+
+.cart-item__image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.cart-item__title {
+  margin: 0;
+}
+
+.cart-item__name {
+  font-family: var(--font-heading-family);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 2rem;
+  text-decoration: none;
+}
+
+.cart-item__name:hover {
+  text-decoration: underline;
+}
+
+
+/* The three lines under the price -------------------------------------- */
+
+.rover-line {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.rover-line__total {
+  font-size: 1.3rem;
+  line-height: 1.8rem;
+  color: rgba(var(--color-foreground), 0.75);
+}
+
+/* Quantity ------------------------------------------------------------- */
+
+.cart-item__quantity {
+  margin-top: 1rem;
+}
+
+.cart-item__quantity-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+.cart-item .quantity {
+  width: auto;
+  min-width: 0;
+  height: 4rem;
+  padding: 0 0.4rem;
+  border: 0.15rem solid rgb(var(--color-foreground));
+  border-radius: var(--buttons-radius, 4rem);
+  background: rgb(var(--color-background));
+}
+
+.cart-item .quantity::after {
+  display: none;
+}
+
+.cart-item .quantity__button {
+  width: 3.2rem;
+  flex: none;
+}
+
+.cart-item .quantity__input {
+  width: 3.4rem;
+  min-width: 0;
+  padding: 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.cart-item cart-remove-button .button {
+  min-width: 0;
+  min-height: 0;
+  padding: 0.6rem;
+  color: rgba(var(--color-foreground), 0.75);
+}
+
+.cart-item cart-remove-button .button:hover {
+  color: var(--rover-error, rgb(var(--color-foreground)));
+}
+
+/* Headings and shell --------------------------------------------------- */
+
+.cart__items {
+  padding: 0;
+  border: 0;
+}
+
+@media screen and (max-width: 749px) {
+
+  .cart-item__image-container {
+    width: 7.6rem;
+    height: 7.6rem;
+    border-radius: 1.2rem;
+  }
+
+  .cart-item__name {
+    font-size: 1.4rem;
+    line-height: 2rem;
+  }
+
+  .cart-item__details .cart-item__final-price {
+    font-size: 1.6rem;
+    line-height: 2.2rem;
+  }
+}
+
+/* The price row -------------------------------------------------------- */
+
+.rover-line-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.8rem;
+  margin-top: 0.4rem;
+}
+
+.rover-line-price__now {
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 2.4rem;
+}
+
+.rover-line-price__was {
+  font-size: 1.3rem;
+  line-height: 1.8rem;
+  color: rgba(var(--color-foreground), 0.75);
+}
+
+.rover-line-price__off {
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.8rem;
+  color: var(--rover-sale);
+}
+
+@media screen and (max-width: 749px) {
+  .rover-line-price__now {
+    font-size: 1.6rem;
+    line-height: 2.2rem;
+  }
+}
+
+/* Two columns, with the summary pinned -----------------------------------
+   Dawn ships the items and the footer as two separate sections stacked down
+   the page, so on a wide screen the total ends up below the fold with the
+   products. They cannot be nested without rewriting both sections, so the
+   element that already holds them — <main> — becomes the grid instead. The
+   :has() test keeps this to the cart page; where :has() is unsupported the
+   page simply stacks as Dawn intended. */
+
+@media screen and (min-width: 990px) {
+  #MainContent:has(#main-cart-items) {
+    display: grid;
+    width: 100%; /* body is a flex container, so main would shrink to fit */
+    grid-template-columns: minmax(0, 1fr) 38rem;
+    gap: 2.4rem;
+    box-sizing: border-box;
+    max-width: var(--page-width, 140rem);
+    margin-inline: auto;
+    padding-inline: 5rem;
+  }
+
+  #MainContent:has(#main-cart-items) > * .page-width {
+    max-width: none;
+    padding-inline: 0;
+  }
+
+  /* The wrapper stretches to the row; the card inside it is what sticks.
+     A sticky element only travels inside a box taller than itself, so
+     making the wrapper itself sticky did nothing. */
+  #MainContent:has(#main-cart-items) #main-cart-footer {
+    position: sticky;
+    /* Dawn's header sticks too and sets --header-height, so clearing
+       only the viewport top would park the summary underneath it. */
+    top: calc(var(--header-height, 0px) + 2rem);
+  }
+
+  #MainContent:has(#main-cart-items) .cart__footer {
+    padding-top: 0;
+  }
+}
+
+.cart__blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+}
+
+/* Order summary --------------------------------------------------------- */
+
+.rover-sum {
+  padding: 2rem 2.2rem;
+  border: 0.1rem solid rgba(var(--color-foreground), 0.1);
+  border-radius: 2rem;
+  background: rgb(var(--color-background));
+}
+
+.rover-sum__heading {
+  margin: 0 0 1.4rem;
+  font-family: var(--font-heading-family);
+  font-size: 1.7rem;
+  font-weight: 600;
+  line-height: 2.2rem;
+}
+
+.rover-sum__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  min-height: 2.8rem;
+}
+
+.rover-sum__label {
+  font-size: 1.4rem;
+  line-height: 2rem;
+  color: rgba(var(--color-foreground), 0.75);
+}
+
+.rover-sum__value {
+  font-size: 1.4rem;
+  font-weight: 500;
+  line-height: 2rem;
+  text-align: end;
+}
+
+.rover-sum__value--good { color: var(--rover-success); font-weight: 700; }
+.rover-sum__value--muted { font-size: 1.2rem; font-weight: 400; color: rgba(var(--color-foreground), 0.75); }
+
+.rover-sum__rule {
+  height: 0.1rem;
+  margin: 1.2rem 0;
+  background: rgba(var(--color-foreground), 0.1);
+}
+
+.rover-sum__total-label {
+  font-family: var(--font-heading-family);
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 2.4rem;
+}
+
+.rover-sum__total-value {
+  font-size: 2.4rem;
+  font-weight: 700;
+  line-height: 3rem;
+}
+
+.rover-sum .rover-status--block {
+  margin-top: 1rem;
+}
+
+/* Checkout button and trust --------------------------------------------- */
+
+.cart__ctas {
+  margin: 0;
+}
+
+.cart__checkout-button {
+  width: 100%;
+  min-height: 5.2rem;
+}
+
+.rover-cart-trust {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem 1.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rover-cart-trust__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.2rem;
+  line-height: 1.6rem;
+  color: rgba(var(--color-foreground), 0.75);
+}
+
+/* The gift badge --------------------------------------------------------- */
+
+.rover-gift-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+  padding: 0.3rem 1rem;
+  border-radius: 4rem;
+  background: var(--rover-info-tint);
+  color: var(--rover-info);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.8rem;
+}
+
+.rover-line-price__now--free {
+  color: var(--rover-success);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* The phone's checkout bar ------------------------------------------------ */
+
+.rover-cart-sticky {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 20;
+  padding: 1rem 1.6rem calc(1rem + env(safe-area-inset-bottom, 0px));
+  border-top: 0.1rem solid rgba(var(--color-foreground), 0.1);
+  background: rgb(var(--color-background));
+  box-shadow: 0 -0.4rem 2rem rgba(var(--color-foreground), 0.08);
+}
+
+.rover-cart-sticky__inner {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+}
+
+.rover-cart-sticky__figures {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.rover-cart-sticky__label {
+  font-size: 1.1rem;
+  line-height: 1.5rem;
+  color: rgba(var(--color-foreground), 0.75);
+}
+
+.rover-cart-sticky__total {
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 2.3rem;
+}
+
+.rover-cart-sticky__save {
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.6rem;
+  color: var(--rover-success);
+}
+
+.rover-cart-sticky__btn {
+  flex: 0 0 auto;
+  width: 17rem;
+  min-height: 4.8rem;
+  margin: 0;
+}
+
+@media screen and (min-width: 750px) {
+  .rover-cart-sticky { display: none; }
+}
+
+@media screen and (max-width: 749px) {
+  /* the pinned bar must not sit on the last line or the checkout button */
+  #MainContent:has(#main-cart-items) { padding-bottom: 9rem; }
+}
+
+/* The phone gets a narrower photo and a little less air */
+@media screen and (max-width: 749px) {
+  .cart-items {
+    padding: 0.4rem 1.4rem;
+  }
+
+  .cart-items > tbody > tr.cart-item {
+    grid-template-columns: 7.2rem minmax(0, 1fr);
+    column-gap: 1.2rem;
+    padding: 1.6rem 0;
+  }
+
+  .cart-item__image-container {
+    width: 7.2rem;
+    height: 7.2rem;
+  }
+
+  .cart-item__name {
+    font-size: 1.4rem;
+    line-height: 1.9rem;
+  }
+}
+
+/* Tightening -------------------------------------------------------------
+   Dawn caps everything in the details cell at 30rem, which is why a long
+   product name wrapped halfway across a card twice that wide. The cap goes,
+   and the rest of this block takes the air out: nothing here should be
+   bigger or further apart than the job needs. */
+
+.cart-item__details > * {
+  max-width: none;
+}
+
+.cart-item__title {
+  max-width: none;
+}
+
+.cart-item__name {
+  font-size: 1.5rem;
+  line-height: 2rem;
+}
+
+.rover-line-price__now {
+  font-size: 1.6rem;
+  line-height: 2.2rem;
+}
+
+.rover-line-price__now--free {
+  font-size: 1.5rem;
+  letter-spacing: 0.02em;
+}
+
+.rover-line-price__was,
+.rover-line-price__off {
+  font-size: 1.2rem;
+  line-height: 1.7rem;
+}
+
+.rover-line {
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.rover-status--sm {
+  height: 2.2rem;
+  padding: 0 0.9rem;
+  font-size: 1.1rem;
+}
+
+.rover-line__total {
+  font-size: 1.2rem;
+  line-height: 1.7rem;
+}
+
+.cart-item__quantity-wrapper {
+  gap: 0.4rem;
+}
+
+.cart-item .quantity {
+  height: 3.6rem;
+}
+
+.cart-item .quantity__button {
+  width: 2.8rem;
+}
+
+.cart-item .quantity__input {
+  width: 3rem;
+  font-size: 1.3rem;
+}
+
+.cart-item__quantity {
+  margin-top: 0.8rem;
+}
+
+.cart-item__details .discounts {
+  margin: 0.4rem 0 0;
+}
+
+.cart-item__details .discounts__discount {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--rover-sale);
+  font-size: 1.2rem;
+  line-height: 1.7rem;
+}
+
+.cart-item__details .discounts__discount svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  flex: none;
+}
+
+.discounts__amount {
+  font-weight: 600;
+}
+
+/* Dawn pushes the bin 10px off the stepper on top of the wrapper's own gap */
+.cart-item cart-remove-button {
+  margin: 0;
+}
+
+/* Dawn indents the quantity cell by 50px so it lines up under its own table
+   heading. There is no heading here — the cell sits under the price — so the
+   indent is just an empty box beside the stepper. */
+.cart-items > tbody > tr > td.cart-item__quantity {
+  padding: 0;
+}
+
+.cart-item .quantity-popover-container {
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Dawn sets a min-height on the stepper that outranks a plain height */
+.cart-item .quantity {
+  min-height: 0;
+}
+
+.cart-item .quantity__button,
+.cart-item .quantity__input {
+  min-height: 0;
+  height: 3.4rem;
+}
+
+/* What came off this line, below the stepper as the reference has it */
+.rover-line-discounts {
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rover-line-discounts__item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--rover-sale);
+  font-size: 1.2rem;
+  line-height: 1.8rem;
+}
+
+.rover-line-discounts__item svg {
+  flex: none;
+}
+
+.rover-line-discounts__amount {
+  font-weight: 600;
+}

@@ -57,3 +57,310 @@ html.rover-sticky-atc-visible body {
     transition-duration: 0.01s;
   }
 }
+/* Quantity stepper inside the bar -------------------------------------- */
+
+.rover-sticky-atc__bar {
+  display: flex;
+  align-items: stretch;
+  gap: 0.8rem;
+  pointer-events: auto;
+}
+
+.rover-sticky-atc__bar .rover-sticky-atc__btn {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.rover-sticky-atc__qty {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 3.4rem) 3.2rem;
+  align-items: center;
+  border: 0.1rem solid rgba(var(--color-foreground), 0.25);
+  border-radius: var(--buttons-radius, 0.4rem);
+  background: rgb(var(--color-background));
+}
+
+.rover-sticky-atc__step {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgb(var(--color-foreground));
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rover-sticky-atc__step svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.rover-sticky-atc__qty-input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgb(var(--color-foreground));
+  font-size: 1.4rem;
+  font-weight: 600;
+  text-align: center;
+  -moz-appearance: textfield;
+}
+
+.rover-sticky-atc__qty-input::-webkit-outer-spin-button,
+.rover-sticky-atc__qty-input::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.rover-sticky-atc__qty-input:focus-visible {
+  outline: 0.2rem solid rgba(var(--color-foreground), 0.5);
+  outline-offset: 0.2rem;
+}
+
+/* Wide bar ------------------------------------------------------------
+   A phone only has room for the button. A desktop has room to answer the
+   two questions left once the real button has scrolled away: what am I
+   buying, and when does it arrive. Below 750px these extras stay hidden,
+   so the phone bar is untouched. */
+
+.rover-sticky-atc__product,
+.rover-sticky-atc__price {
+  display: none;
+}
+
+@media screen and (min-width: 750px) {
+  rover-sticky-atc.is-enabled {
+    padding-inline: 0;
+    padding-block: 1.2rem calc(1.2rem + env(safe-area-inset-bottom, 0px));
+    background: rgb(var(--color-background));
+    border-top: 0.1rem solid rgba(var(--color-foreground), 0.1);
+    filter: none;
+    box-shadow: 0 -0.4rem 2rem rgba(var(--color-foreground), 0.08);
+    pointer-events: auto;
+  }
+
+  .rover-sticky-atc__bar {
+    max-width: var(--page-width, 140rem);
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+    align-items: center;
+    gap: 1.6rem;
+  }
+
+  .rover-sticky-atc__product {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 1.2rem;
+    min-width: 0;
+  }
+
+  .rover-sticky-atc__thumb {
+    flex: 0 0 auto;
+    display: block;
+    width: 5.2rem;
+    height: 5.2rem;
+    overflow: hidden;
+    border-radius: 1rem;
+    background: rgba(var(--color-foreground), 0.04);
+  }
+
+  .rover-sticky-atc__thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .rover-sticky-atc__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .rover-sticky-atc__title {
+    overflow: hidden;
+    font-size: 1.5rem;
+    line-height: 1.3;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .rover-sticky-atc__meta {
+    overflow: hidden;
+    color: rgba(var(--color-foreground), 0.75);
+    font-size: 1.2rem;
+    line-height: 1.3;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .rover-sticky-atc__price {
+    display: block;
+    flex: 0 0 auto;
+  }
+
+  .rover-sticky-atc__price .price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.8rem;
+    font-size: 1.8rem;
+  }
+
+  .rover-sticky-atc__price .price__container,
+  .rover-sticky-atc__price .price__regular,
+  .rover-sticky-atc__price .price__sale {
+    display: contents;
+  }
+
+  .rover-sticky-atc__price .price__badge-sale,
+  .rover-sticky-atc__price .price__badge-sold-out,
+  .rover-sticky-atc__price .price__sale .visually-hidden,
+  .rover-sticky-atc__price .rover-price__off,
+  .rover-sticky-atc__price .unit-price {
+    display: none;
+  }
+
+  .rover-sticky-atc__bar .rover-sticky-atc__btn {
+    flex: 0 0 auto;
+    width: 24rem;
+    min-height: 5rem;
+  }
+
+  .rover-sticky-atc__qty {
+    align-self: stretch;
+    min-height: 5rem;
+  }
+}
+
+@media screen and (min-width: 990px) {
+  .rover-sticky-atc__bar {
+    padding-inline: 5rem;
+  }
+}
+
+/* The page puts the sale price first and the old price after it, but that
+   rule is scoped to .product__info-container and the bar is moved to <body>,
+   so it needs saying again here. The discount badge is worth repeating at
+   the decision moment, just smaller than on the page. */
+
+@media screen and (min-width: 750px) {
+  rover-sticky-atc .rover-sticky-atc__price .price__sale {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+
+  rover-sticky-atc .rover-sticky-atc__price .price__sale .price-item {
+    margin: 0;
+  }
+
+  rover-sticky-atc .rover-sticky-atc__price .price__sale .price-item--sale {
+    order: -1;
+    font-size: 1.9rem;
+    line-height: 2.2rem;
+  }
+
+  rover-sticky-atc .rover-sticky-atc__price .price__sale s {
+    font-size: 1.3rem;
+    font-weight: 400;
+    opacity: 0.5;
+  }
+
+  rover-sticky-atc .rover-sticky-atc__price .price__regular .price-item {
+    margin: 0;
+    font-size: 1.9rem;
+    line-height: 2.2rem;
+  }
+
+  rover-sticky-atc .rover-sticky-atc__price .price__badge-sale {
+    margin: 0;
+    padding: 0.2rem 0.8rem;
+    font-size: 1.1rem;
+    line-height: 1.6rem;
+  }
+}
+
+/* Variant picker in the bar. It is the only control here that is not a button,
+   so it carries its own chevron rather than the browser's. */
+.rover-sticky-atc__variant {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.rover-sticky-atc__variant::after {
+  content: "";
+  position: absolute;
+  right: 1.3rem;
+  top: 50%;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-top: -0.5rem;
+  border-right: 0.12rem solid currentColor;
+  border-bottom: 0.12rem solid currentColor;
+  transform: rotate(45deg);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.rover-sticky-atc__variant-select {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  max-width: 22rem;
+  height: 4.4rem;
+  margin: 0;
+  padding: 0 3.2rem 0 1.4rem;
+  border: 0.1rem solid rgba(var(--color-foreground), 0.2);
+  border-radius: 0.8rem;
+  background-color: rgb(var(--color-background));
+  color: rgb(var(--color-foreground));
+  font-family: inherit;
+  font-size: 1.3rem;
+  line-height: 1;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.rover-sticky-atc__variant-select:focus-visible {
+  outline: 0.2rem solid rgb(var(--color-foreground));
+  outline-offset: 0.2rem;
+}
+
+/* On a phone the row is already full, so the picker takes a line of its own
+   above it rather than being squeezed to a width nothing can be read in. */
+@media screen and (max-width: 749px) {
+  .rover-sticky-atc__bar {
+    flex-wrap: wrap;
+    row-gap: 0.8rem;
+  }
+
+  .rover-sticky-atc__variant {
+    order: -1;
+    flex: 1 0 100%;
+  }
+
+  .rover-sticky-atc__variant-select {
+    max-width: none;
+    height: 4rem;
+  }
+}
+
+/* The button sizes itself from its label, so once the row could wrap it claimed
+   a line of its own and left the stepper stranded. A zero basis keeps it on the
+   stepper's line and lets it take whatever is left, as it did before. */
+@media screen and (max-width: 749px) {
+  .rover-sticky-atc__bar .rover-sticky-atc__btn {
+    flex: 1 1 0;
+  }
+}

@@ -634,9 +634,18 @@
         "type": "select",
         "id": "card_pc_media_aspect_ratio",
         "options": [
-          { "value": "square", "label": "Square" },
-          { "value": "portrait", "label": "Portrait" },
-          { "value": "adapt", "label": "Adapt to image" }
+          {
+            "value": "square",
+            "label": "Square"
+          },
+          {
+            "value": "portrait",
+            "label": "Portrait"
+          },
+          {
+            "value": "adapt",
+            "label": "Adapt to image"
+          }
         ],
         "default": "square",
         "label": "Default image ratio",
@@ -772,8 +781,14 @@
         "id": "rover_badges_sale_style",
         "label": "Sale badge shows",
         "options": [
-          { "value": "percent", "label": "Discount, e.g. 40% OFF" },
-          { "value": "sale", "label": "The word \"Sale\"" }
+          {
+            "value": "percent",
+            "label": "Discount, e.g. 40% OFF"
+          },
+          {
+            "value": "sale",
+            "label": "The word \"Sale\""
+          }
         ],
         "default": "percent"
       },
@@ -825,10 +840,22 @@
         "type": "select",
         "id": "card_pc_vendor_font_weight",
         "options": [
-          { "value": "400", "label": "Regular" },
-          { "value": "500", "label": "Medium" },
-          { "value": "600", "label": "Semibold" },
-          { "value": "700", "label": "Bold" }
+          {
+            "value": "400",
+            "label": "Regular"
+          },
+          {
+            "value": "500",
+            "label": "Medium"
+          },
+          {
+            "value": "600",
+            "label": "Semibold"
+          },
+          {
+            "value": "700",
+            "label": "Bold"
+          }
         ],
         "default": "600",
         "label": "Vendor font weight"
@@ -857,10 +884,22 @@
         "type": "select",
         "id": "card_pc_title_font_weight",
         "options": [
-          { "value": "400", "label": "Regular" },
-          { "value": "500", "label": "Medium" },
-          { "value": "600", "label": "Semibold" },
-          { "value": "700", "label": "Bold" }
+          {
+            "value": "400",
+            "label": "Regular"
+          },
+          {
+            "value": "500",
+            "label": "Medium"
+          },
+          {
+            "value": "600",
+            "label": "Semibold"
+          },
+          {
+            "value": "700",
+            "label": "Bold"
+          }
         ],
         "default": "400",
         "label": "Title font weight"
@@ -919,10 +958,22 @@
         "type": "select",
         "id": "card_pc_price_font_weight",
         "options": [
-          { "value": "400", "label": "Regular" },
-          { "value": "500", "label": "Medium" },
-          { "value": "600", "label": "Semibold" },
-          { "value": "700", "label": "Bold" }
+          {
+            "value": "400",
+            "label": "Regular"
+          },
+          {
+            "value": "500",
+            "label": "Medium"
+          },
+          {
+            "value": "600",
+            "label": "Semibold"
+          },
+          {
+            "value": "700",
+            "label": "Bold"
+          }
         ],
         "default": "600",
         "label": "Price font weight"
@@ -952,10 +1003,22 @@
         "type": "select",
         "id": "card_pc_message_mode",
         "options": [
-          { "value": "none", "label": "None" },
-          { "value": "static", "label": "Static text only" },
-          { "value": "dynamic", "label": "Stock status only" },
-          { "value": "both", "label": "Static text + stock status" }
+          {
+            "value": "none",
+            "label": "None"
+          },
+          {
+            "value": "static",
+            "label": "Static text only"
+          },
+          {
+            "value": "dynamic",
+            "label": "Stock status only"
+          },
+          {
+            "value": "both",
+            "label": "Static text + stock status"
+          }
         ],
         "default": "none",
         "label": "Promotional message mode"
@@ -997,10 +1060,22 @@
         "type": "select",
         "id": "card_pc_message_font_weight",
         "options": [
-          { "value": "400", "label": "Regular" },
-          { "value": "500", "label": "Medium" },
-          { "value": "600", "label": "Semibold" },
-          { "value": "700", "label": "Bold" }
+          {
+            "value": "400",
+            "label": "Regular"
+          },
+          {
+            "value": "500",
+            "label": "Medium"
+          },
+          {
+            "value": "600",
+            "label": "Semibold"
+          },
+          {
+            "value": "700",
+            "label": "Bold"
+          }
         ],
         "default": "400",
         "label": "Message font weight"
@@ -1840,14 +1915,13 @@
       }
     ]
   },
-// -------------------------------------------------------------------------Progress BAR CART CUSTOM
-    {
+  {
     "name": "Cart Progress Bar",
     "settings": [
       {
         "type": "paragraph",
         "content": "Cart Progress Thresholds are set in Market Metafields"
-      },   
+      },
       {
         "type": "checkbox",
         "id": "enable_cart_progress_bar",
@@ -1894,6 +1968,383 @@
         "id": "cart_progress_bar_text_color",
         "label": "Progress Bar Text Color",
         "default": "#333"
+      }
+    ]
+  },
+  {
+    "name": "Reward Progress Bar",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Multi-tier progress bar for the product page. Tier 1 uses the market metafield custom.cart_progress_threshold_number when that is set, otherwise the amount below. Every tier must match a real shipping rate or automatic discount, or the bar promises something checkout will not honour. Set an amount to 0 to hide that tier."
+      },
+      {
+        "type": "checkbox",
+        "id": "rover_reward_enabled",
+        "label": "Enable reward progress bar",
+        "default": true
+      },
+      {
+        "type": "header",
+        "content": "Tier 1"
+      },
+      {
+        "type": "number",
+        "id": "rover_reward_tier_1_amount",
+        "label": "Cart amount",
+        "default": 150,
+        "info": "In your store currency, without decimals."
+      },
+      {
+        "type": "text",
+        "id": "rover_reward_tier_1_label",
+        "label": "Reward label",
+        "default": "Free delivery"
+      },
+      {
+        "type": "select",
+        "id": "rover_reward_tier_1_icon",
+        "label": "Icon",
+        "options": [
+          {
+            "value": "delivery",
+            "label": "Delivery"
+          },
+          {
+            "value": "gift",
+            "label": "Gift"
+          },
+          {
+            "value": "star",
+            "label": "Star"
+          }
+        ],
+        "default": "delivery"
+      },
+      {
+        "type": "header",
+        "content": "Tier 2"
+      },
+      {
+        "type": "number",
+        "id": "rover_reward_tier_2_amount",
+        "label": "Cart amount",
+        "default": 250
+      },
+      {
+        "type": "text",
+        "id": "rover_reward_tier_2_label",
+        "label": "Reward label",
+        "default": "1 free gift"
+      },
+      {
+        "type": "select",
+        "id": "rover_reward_tier_2_icon",
+        "label": "Icon",
+        "options": [
+          {
+            "value": "delivery",
+            "label": "Delivery"
+          },
+          {
+            "value": "gift",
+            "label": "Gift"
+          },
+          {
+            "value": "star",
+            "label": "Star"
+          }
+        ],
+        "default": "gift"
+      },
+      {
+        "type": "header",
+        "content": "Tier 3"
+      },
+      {
+        "type": "number",
+        "id": "rover_reward_tier_3_amount",
+        "label": "Cart amount",
+        "default": 350
+      },
+      {
+        "type": "text",
+        "id": "rover_reward_tier_3_label",
+        "label": "Reward label",
+        "default": "2 free gifts"
+      },
+      {
+        "type": "select",
+        "id": "rover_reward_tier_3_icon",
+        "label": "Icon",
+        "options": [
+          {
+            "value": "delivery",
+            "label": "Delivery"
+          },
+          {
+            "value": "gift",
+            "label": "Gift"
+          },
+          {
+            "value": "star",
+            "label": "Star"
+          }
+        ],
+        "default": "gift"
+      },
+      {
+        "type": "header",
+        "content": "Messages"
+      },
+      {
+        "type": "text",
+        "id": "rover_reward_message",
+        "label": "Before a goal is reached",
+        "default": "You're <strong>[amount]</strong> away from <strong>[goal]</strong>",
+        "info": "[amount] is replaced with what is still missing, [goal] with the next reward label."
+      },
+      {
+        "type": "text",
+        "id": "rover_reward_message_complete",
+        "label": "When every goal is reached",
+        "default": "You have unlocked every reward"
+      },
+      {
+        "type": "text",
+        "id": "rover_reward_note",
+        "label": "Note under the bar",
+        "default": "Free gifts are picked in your cart once you reach the goal",
+        "info": "Leave empty to hide the note."
+      },
+      {
+        "type": "header",
+        "content": "Colours"
+      },
+      {
+        "type": "color",
+        "id": "rover_reward_accent",
+        "label": "Bar and marker colour",
+        "info": "Leave empty to use the theme button colour."
+      },
+      {
+        "type": "header",
+        "content": "Free gifts"
+      },
+      {
+        "type": "paragraph",
+        "content": "Gifts are never added automatically. The customer picks them in the cart, and a gift is removed again if the cart drops below its tier. Each tier below must match a Buy X Get Y automatic discount in Shopify, or the cart will promise a gift that checkout will not honour."
+      },
+      {
+        "type": "collection",
+        "id": "rover_gift_collection",
+        "label": "Gift collection"
+      },
+      {
+        "type": "number",
+        "id": "rover_reward_tier_1_gifts",
+        "label": "Free gifts unlocked at tier 1",
+        "default": 0
+      },
+      {
+        "type": "number",
+        "id": "rover_reward_tier_2_gifts",
+        "label": "Free gifts unlocked at tier 2",
+        "default": 1
+      },
+      {
+        "type": "number",
+        "id": "rover_reward_tier_3_gifts",
+        "label": "Free gifts unlocked at tier 3",
+        "default": 2
+      },
+      {
+        "type": "text",
+        "id": "rover_gift_unlocked_message",
+        "label": "Unlocked banner (one gift)",
+        "default": "[count] FREE gift unlocked, choose it below",
+        "info": "[count] is replaced with how many gifts are unlocked."
+      },
+      {
+        "type": "text",
+        "id": "rover_gift_heading",
+        "label": "Gift section heading",
+        "default": "Gifts for you"
+      },
+      {
+        "type": "text",
+        "id": "rover_gift_subheading",
+        "label": "Gift section subheading",
+        "default": "Choose your free gift"
+      },
+      {
+        "type": "text",
+        "id": "rover_gift_counter",
+        "label": "Counter",
+        "default": "[chosen]/[allowed] chosen",
+        "info": "[chosen] and [allowed] are replaced with the numbers."
+      },
+      {
+        "type": "text",
+        "id": "rover_gift_button",
+        "label": "Add button label",
+        "default": "Add free"
+      },
+      {
+        "type": "text",
+        "id": "rover_gift_added",
+        "label": "Added label",
+        "default": "Added"
+      },
+      {
+        "type": "text",
+        "id": "rover_gift_unlocked_message_plural",
+        "label": "Unlocked banner (more than one gift)",
+        "default": "[count] FREE gifts unlocked, choose them below",
+        "info": "[count] is replaced with how many gifts are unlocked."
+      }
+    ]
+  },
+  {
+    "name": "Rover Island palette",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "The two soft brand tints used on the product page: the brand bar and the cut-off countdown."
+      },
+      {
+        "type": "color",
+        "id": "rover_tint_soft",
+        "label": "Soft tint",
+        "info": "Brand bar background.",
+        "default": "#FFDFD8"
+      },
+      {
+        "type": "color",
+        "id": "rover_tint",
+        "label": "Tint",
+        "info": "Countdown pill and highlights.",
+        "default": "#FDC3B7"
+      }
+    ]
+  },
+  {
+    "name": "Rover status colours",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Feedback states. A status colour is text, an icon and a tint — never a button; the button stays navy. Always pair the colour with a word or an icon, never colour alone. One status per block: if a line is both a saving and a warning, the warning wins."
+      },
+      {
+        "type": "header",
+        "content": "Success"
+      },
+      {
+        "type": "paragraph",
+        "content": "Savings, free delivery, in stock, order placed, coupon accepted."
+      },
+      {
+        "type": "color",
+        "id": "rover_success",
+        "label": "Success text and icon",
+        "default": "#0F7A4D"
+      },
+      {
+        "type": "color",
+        "id": "rover_success_tint",
+        "label": "Success background",
+        "default": "#E6F4EC"
+      },
+      {
+        "type": "header",
+        "content": "Warning"
+      },
+      {
+        "type": "paragraph",
+        "content": "Low stock, cut-off times, anything that needs the shopper to act."
+      },
+      {
+        "type": "color",
+        "id": "rover_warning",
+        "label": "Warning text and icon",
+        "default": "#8A5A00"
+      },
+      {
+        "type": "color",
+        "id": "rover_warning_tint",
+        "label": "Warning background",
+        "default": "#FFF3DC"
+      },
+      {
+        "type": "header",
+        "content": "Error"
+      },
+      {
+        "type": "paragraph",
+        "content": "Invalid coupon, payment declined, sold out, anything blocking checkout."
+      },
+      {
+        "type": "color",
+        "id": "rover_error",
+        "label": "Error text and icon",
+        "default": "#A3101C"
+      },
+      {
+        "type": "color",
+        "id": "rover_error_tint",
+        "label": "Error background",
+        "default": "#FBE9EA"
+      },
+      {
+        "type": "header",
+        "content": "Info"
+      },
+      {
+        "type": "paragraph",
+        "content": "Neutral notes and rules. Brand navy on blush — no new colour enters the palette."
+      },
+      {
+        "type": "color",
+        "id": "rover_info",
+        "label": "Info text and icon",
+        "default": "#272743"
+      },
+      {
+        "type": "color",
+        "id": "rover_info_tint",
+        "label": "Info background",
+        "default": "#FFDFD8"
+      }
+    ]
+  },
+  {
+    "name": "Rover product page",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Product title"
+      },
+      {
+        "type": "checkbox",
+        "id": "rover_variant_in_title",
+        "label": "Show the selected variant in the title",
+        "info": "Adds the chosen shade or size under the product heading, and to the browser tab and shared links. Products with a single variant are left alone.",
+        "default": true
+      },
+      {
+        "type": "header",
+        "content": "Buttons"
+      },
+      {
+        "type": "range",
+        "id": "rover_buttons_radius",
+        "min": 0,
+        "max": 40,
+        "step": 2,
+        "unit": "px",
+        "label": "Button corner radius on the product and cart pages",
+        "info": "Only these two pages. Every other page uses the theme-wide button radius.",
+        "default": 40
       }
     ]
   }

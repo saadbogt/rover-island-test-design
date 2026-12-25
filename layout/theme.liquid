@@ -18,10 +18,28 @@
 
     <title>
       {{ page_title }}
+      {%- if settings.rover_variant_in_title and product.selected_variant != blank and product.has_only_default_variant == false %} &ndash; {{ product.selected_variant.title | escape }}{% endif -%}
       {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
       {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
       {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
     </title>
+
+    {%- comment -%}
+      The product and cart pages are drawn with pill buttons; the rest of the
+      store is not. Scoping the radius here keeps that difference to the two
+      pages it was designed for, instead of restyling every button in the shop.
+    {%- endcomment -%}
+    {%- if settings.rover_buttons_radius > 0 -%}
+      <style>
+        .product,
+        #MainContent:has(#main-cart-items),
+        rover-sticky-atc,
+        cart-notification {
+          --buttons-radius: {{ settings.rover_buttons_radius }}px;
+          --buttons-radius-outset: {{ settings.rover_buttons_radius | plus: settings.buttons_border_thickness }}px;
+        }
+      </style>
+    {%- endif -%}
 
     {% if page_description %}
       <meta name="description" content="{{ page_description | escape }}">

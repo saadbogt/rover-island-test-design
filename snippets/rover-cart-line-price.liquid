@@ -1,0 +1,46 @@
+{%- comment -%}
+  Rover Island — the price row for a cart line.
+
+  Dawn shows the price before and after line-level discounts, but never the
+  compare-at price, so a shopper who came for a sale sees no sign of it once
+  the item is in the basket. Both matter and they are different things: a
+  compare-at is the brand's own saving, a line discount is one the cart
+  applied. Compare-at leads, because it is the number on the product page.
+
+  Accepts:
+  - item: {Object} the cart line item
+
+  Usage: {% render 'rover-cart-line-price', item: item %}
+{%- endcomment -%}
+{%- liquid
+  assign variant = item.variant
+  assign on_sale = false
+  if variant.compare_at_price > variant.price
+    assign on_sale = true
+    assign off = variant.compare_at_price | minus: variant.price | times: 100.0 | divided_by: variant.compare_at_price | round
+  endif
+  assign line_discounted = false
+  if item.original_price != item.final_price
+    assign line_discounted = true
+  endif
+-%}
+
+<div class="rover-line-price">
+  <span class="visually-hidden">{{ 'products.product.price.sale_price' | t }}</span>
+  {%- if item.final_price == 0 -%}
+    <strong class="rover-line-price__now rover-line-price__now--free">{{ 'sections.cart.rover_free' | t }}</strong>
+  {%- else -%}
+    <strong class="rover-line-price__now">{{ item.final_price | money }}</strong>
+  {%- endif -%}
+
+  {%- if on_sale -%}
+    <span class="visually-hidden">{{ 'products.product.price.regular_price' | t }}</span>
+    <s class="rover-line-price__was">{{ variant.compare_at_price | money }}</s>
+    {%- if off > 0 -%}
+      <span class="rover-line-price__off">{{ off }}% OFF</span>
+    {%- endif -%}
+  {%- elsif line_discounted -%}
+    <span class="visually-hidden">{{ 'products.product.price.regular_price' | t }}</span>
+    <s class="rover-line-price__was">{{ item.original_price | money }}</s>
+  {%- endif -%}
+</div>

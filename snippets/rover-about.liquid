@@ -1,0 +1,90 @@
+{%- comment -%}
+  Rover Island — "About this item".
+
+  The four lines a shopper reads before deciding, above the fold and out of the
+  accordions. Everything is per product, so it comes from metafields the store
+  already fills: custom.key_benefits holds the bullets as rich text, and the
+  Shopify taxonomy fields hold the attributes shown as chips.
+
+  The bullets arrive as a rendered <ul>, so they are split back out rather than
+  printed whole: that way each line gets the tick and the card keeps its shape
+  whatever markup the editor saved.
+
+  Accepts:
+  - block: {Object} the main-product block holding the settings
+  - product: {Object} the product being viewed
+
+  Usage:
+  {% render 'rover-about', block: block, product: product %}
+{%- endcomment -%}
+
+{%- liquid
+  assign bullet_path = block.settings.bullets_metafield | default: 'custom.key_benefits' | split: '.'
+  assign bullet_field = product.metafields[bullet_path[0]][bullet_path[1]]
+
+  assign row1_path = block.settings.row_1_metafield | split: '.'
+  assign row1 = product.metafields[row1_path[0]][row1_path[1]].value
+
+  assign row2_path = block.settings.row_2_metafield | split: '.'
+  assign row2 = product.metafields[row2_path[0]][row2_path[1]].value
+
+  assign has_rows = false
+  if row1 != blank or row2 != blank
+    assign has_rows = true
+  endif
+-%}
+
+{%- capture bullets_html -%}{{ bullet_field | metafield_tag }}{%- endcapture -%}
+{%- assign bullet_chunks = bullets_html | split: '</li>' -%}
+
+{%- capture bullet_items -%}
+  {%- for chunk in bullet_chunks limit: 6 -%}
+    {%- assign line = chunk | split: '<li>' | last | strip_html | strip -%}
+    {%- if line != blank -%}
+      <li class="rover-about__item">
+        <svg class="rover-about__tick" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="9"/><path d="M8.5 12.3l2.4 2.4 4.6-5"/>
+        </svg>
+        <span>{{ line }}</span>
+      </li>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if bullet_items != blank or has_rows -%}
+  <div class="rover-about" {{ block.shopify_attributes }}>
+    {%- if block.settings.heading != blank -%}
+      <h2 class="rover-about__heading">{{ block.settings.heading }}</h2>
+    {%- endif -%}
+
+    {%- if bullet_items != blank -%}
+      <ul class="rover-about__list" role="list">{{ bullet_items }}</ul>
+    {%- endif -%}
+
+
+    {%- if has_rows -%}
+      <dl class="rover-about__rows{% if bullet_items != blank %} rover-about__rows--ruled{% endif %}">
+        {%- for row in (1..2) -%}
+          {%- liquid
+            if row == 1
+              assign values = row1
+              assign label = block.settings.row_1_label
+            else
+              assign values = row2
+              assign label = block.settings.row_2_label
+            endif
+          -%}
+          {%- if values != blank -%}
+            <dt class="rover-about__term">{{ label }}</dt>
+            <dd class="rover-about__chips">
+              {%- for value in values limit: 6 -%}
+                {%- assign chip = value.label | default: value.name | default: value -%}
+                {%- if chip != blank -%}<span class="rover-about__chip">{{ chip }}</span>{%- endif -%}
+              {%- endfor -%}
+            </dd>
+          {%- endif -%}
+        {%- endfor -%}
+      </dl>
+    {%- endif -%}
+  </div>
+{%- endif -%}

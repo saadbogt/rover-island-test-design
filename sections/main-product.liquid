@@ -37,6 +37,28 @@
         padding-bottom: {{ section.settings.padding_bottom }}px;
       }
     }
+    @media screen and (max-width: 749px) {
+      /* Dawn keeps the aspect-ratio box at full height, so capping the image
+         alone would leave dead space under it. Let the image size the box. */
+      #MainProduct-{{ section.id }} .product__media-wrapper .product__media-item:has(img),
+      #MainProduct-{{ section.id }} .product__media-wrapper .product__media:has(img) {
+        height: auto;
+        padding: 0;
+      }
+
+      #MainProduct-{{ section.id }} .product__media-wrapper .product__media:has(img) img {
+        position: relative;
+        max-height: {{ section.settings.rover_mobile_media_height | default: 38 }}vh;
+        width: auto;
+        max-width: 100%;
+        margin-inline: auto;
+        object-fit: contain;
+      }
+    }
+    #MainProduct-{{ section.id }} {
+      --rover-tint-soft: {{ settings.rover_tint_soft | default: '#FFDFD8' }};
+      --rover-tint: {{ settings.rover_tint | default: '#FDC3B7' }};
+    }
   {%- endstyle -%}
 
   <script src="{{ 'product-info.js' | asset_url }}" defer="defer"></script>
@@ -77,6 +99,11 @@
     <div class="page-width">
       <div class="product product--{{ section.settings.media_size }} product--{{ section.settings.media_position }} product--{{ section.settings.gallery_layout }} product--mobile-{{ section.settings.mobile_thumbnails }} grid grid--1-col {% if product.media.size > 0 %}grid--2-col-tablet{% else %}product--no-media{% endif %}">
         <div class="grid__item product__media-wrapper">
+          {%- if section.settings.rover_mobile_gallery -%}
+            {{ 'component-rover-pdp.css' | asset_url | stylesheet_tag }}
+            <script src="{{ 'rover-gallery.js' | asset_url }}" defer="defer"></script>
+            {%- render 'rover-gallery', product: product, block: section.settings -%}
+          {%- endif -%}
           {% render 'product-media-gallery', variant_images: variant_images %}
         </div>
         <div class="product__info-wrapper grid__item{% if settings.page_width > 1400 and section.settings.media_size == "small" %} product__info-wrapper--extra-padding{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
@@ -97,9 +124,63 @@
                   >
                     {{- block.settings.text -}}
                   </p>
+                {%- when 'rover_rating' -%}
+                  {{ 'component-rover-pdp.css' | asset_url | stylesheet_tag }}
+                  {%- render 'rover-rating', block: block, product: product -%}
+                {%- when 'rover_brand' -%}
+                  {%- liquid
+                    assign brand = product.vendor
+                    assign brand_handle = brand | handle
+                    assign brand_collection = collections[brand_handle]
+                    if brand_collection.handle
+                      assign brand_url = brand_collection.url
+                    else
+                      assign brand_url = brand | url_for_vendor
+                    endif
+                  -%}
+                  {%- if brand != blank -%}
+                    <a
+                      class="rover-brand rover-brand--{{ block.settings.style | default: 'bar' }} caption-with-letter-spacing"
+                      href="{{ brand_url }}"
+                      {{ block.shopify_attributes }}
+                    >
+                      <span>{{ brand }}</span>
+                      {%- if block.settings.show_arrow -%}
+                        <svg width="20" height="20" class="rover-brand__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>
+                      {%- endif -%}
+                    </a>
+                  {%- endif -%}
                 {%- when 'title' -%}
-                  <div class="product__title" {{ block.shopify_attributes }}>
-                    <h1>{{ product.title | escape }}</h1>
+                  {%- liquid
+                    assign rover_variant_label = ''
+                    if settings.rover_variant_in_title and product.has_only_default_variant == false
+                      assign rover_variant_label = product.selected_or_first_available_variant.title
+                    endif
+                  -%}
+                  {%- capture rover_variant_map -%}
+                    {%- assign rover_map_sep = '' -%}
+                    {%- for v in product.variants -%}{{ rover_map_sep }}"{{ v.id }}":{{ v.title | json }}{%- assign rover_map_sep = ',' -%}{%- endfor -%}
+                  {%- endcapture -%}
+                  <div
+                    class="product__title"
+                    {% if rover_variant_label != blank %}
+                      data-rover-variant-title
+                      data-rvt-prefix="{{ page_title | escape }}"
+                      data-rvt-suffix="{% unless page_title contains shop.name %} &ndash; {{ shop.name | escape }}{% endunless %}"
+                      data-rvt-sep="&ndash;"
+                    {% endif %}
+                    {{ block.shopify_attributes }}
+                  >
+                    <h1>
+                      {{- product.title | escape -}}
+                      {%- if rover_variant_label != blank -%}
+                        <span class="rover-title__variant" data-rvt-variant>{{ rover_variant_label | escape }}</span>
+                      {%- endif -%}
+                    </h1>
+                    {%- if rover_variant_label != blank -%}
+                      <script type="application/json" data-rvt-map>{ {{ rover_variant_map }} }</script>
+                      <script src="{{ 'rover-variant-title.js' | asset_url }}" defer="defer"></script>
+                    {%- endif -%}
                     <a href="{{ product.url }}" class="product__title">
                       <h2 class="h1">
                         {{ product.title | escape }}
@@ -120,7 +201,15 @@
                       <span>{{ 'products.product.volume_pricing.note' | t }}</span>
                     </div>
                   {%- endif -%}
-                  {%- if cart.taxes_included or cart.duties_included or shop.shipping_policy.body != blank -%}
+                  {%- liquid
+                    assign show_tax_note = false
+                    if block.settings.show_tax_note
+                      if cart.taxes_included or cart.duties_included or shop.shipping_policy.body != blank
+                        assign show_tax_note = true
+                      endif
+                    endif
+                  -%}
+                  {%- if show_tax_note -%}
                     <div class="product__tax caption rte">
                       {%- if cart.duties_included and cart.taxes_included -%}
                         {{ 'products.product.duties_and_taxes_included' | t }}
@@ -142,6 +231,12 @@
                     {%- endform -%}
                   </div>
                 {%- when 'inventory' -%}
+                  {%- assign rover_next_index = forloop.index0 | plus: 1 -%}
+                  {%- assign rover_next_block = section.blocks[rover_next_index] -%}
+                  {%- if rover_next_block.type == 'rover_delivery' -%}
+                    {%- assign rover_card_open = true -%}
+                    <div class="rover-info-card">
+                  {%- endif -%}
                   <p
                     class="product__inventory{% if block.settings.text_style == 'uppercase' %} caption-with-letter-spacing{% elsif block.settings.text_style == 'subtitle' %} subtitle{% endif %}{% if product.selected_or_first_available_variant.inventory_management != 'shopify' %} visibility-hidden{% endif %}"
                     {{ block.shopify_attributes }}
@@ -224,6 +319,9 @@
                     </details>
                   </div>
                 {%- when 'quantity_selector' -%}
+                  {%- assign rover_next_index = forloop.index0 | plus: 1 -%}
+                  {%- assign rover_next_block = section.blocks[rover_next_index] -%}
+                  {%- if rover_next_block.type == 'buy_buttons' -%}<div class="rover-buy-row">{%- endif -%}
                   <div
                     id="Quantity-Form-{{ section.id }}"
                     class="product-form__input product-form__quantity{% if settings.inputs_shadow_vertical_offset != 0 and settings.inputs_shadow_vertical_offset < 0 %} product-form__quantity-top{% endif %}"
@@ -487,6 +585,13 @@
                     product_form_id: product_form_id
                   %}
                 {%- when 'buy_buttons' -%}
+                  {%- assign rover_prev_index = forloop.index0 | minus: 1 -%}
+                  {%- assign rover_prev_block = section.blocks[rover_prev_index] -%}
+                  {%- assign rover_inline_qty = false -%}
+                  {%- if forloop.index0 > 0 and rover_prev_block.type == 'quantity_selector' -%}
+                    {%- assign rover_inline_qty = true -%}
+                  {%- endif -%}
+                  {%- if rover_inline_qty -%}<div class="rover-buy-row__buttons">{%- endif -%}
                   {%- render 'buy-buttons',
                     block: block,
                     product: product,
@@ -494,6 +599,38 @@
                     section_id: section.id,
                     show_pickup_availability: true
                   -%}
+                  {%- if rover_inline_qty -%}</div></div>{%- endif -%}
+                  {%- if rover_card_open -%}
+                    </div>
+                    {%- assign rover_card_open = false -%}
+                  {%- endif -%}
+                {%- when 'rover_reward_bar' -%}
+                  {{ 'component-rover-reward-bar.css' | asset_url | stylesheet_tag }}
+                  <script src="{{ 'rover-track.js' | asset_url }}" defer="defer"></script>
+                  <script src="{{ 'rover-cart-events.js' | asset_url }}" defer="defer"></script>
+                  <script src="{{ 'rover-reward-bar.js' | asset_url }}" defer="defer"></script>
+                  <div class="rover-reward-block" {{ block.shopify_attributes }}>
+                    <rover-reward-bar
+                      data-section-id="rover-reward-bar"
+                      data-placement="product_page"
+                      data-currency="{{ cart.currency.iso_code }}"
+                    >
+                      {%- render 'rover-reward-bar' -%}
+                    </rover-reward-bar>
+                  </div>
+                {%- when 'rover_about' -%}
+                  {{ 'component-rover-pdp.css' | asset_url | stylesheet_tag }}
+                  {%- render 'rover-about', block: block, product: product -%}
+                {%- when 'rover_delivery' -%}
+                  {{ 'component-rover-pdp.css' | asset_url | stylesheet_tag }}
+                  <script src="{{ 'rover-delivery-estimate.js' | asset_url }}" defer="defer"></script>
+                  {%- render 'rover-delivery-estimate', block: block -%}
+                {%- when 'rover_trust_row' -%}
+                  {{ 'component-rover-pdp.css' | asset_url | stylesheet_tag }}
+                  {%- render 'rover-trust-row', block: block -%}
+                {%- when 'rover_whatsapp' -%}
+                  {{ 'component-rover-pdp.css' | asset_url | stylesheet_tag }}
+                  {%- render 'rover-whatsapp', block: block, product: product -%}
                 {%- when 'bundle_save' -%}
                   {%- render 'rover-bundle-save', block: block, product: product, section_id: section.id -%}
                 {%- when 'rating' -%}
@@ -685,6 +822,7 @@
                   </product-recommendations>
                 {%- when 'icon-with-text' -%}
                   {% render 'icon-with-text', block: block %}
+              {%- if forloop.last and rover_card_open -%}</div>{%- assign rover_card_open = false -%}{%- endif -%}
               {%- endcase -%}
             {%- endfor -%}
             <a href="{{ product.url }}" class="link product__view-details animate-arrow">
@@ -757,6 +895,430 @@
   "class": "section",
   "blocks": [
     {
+      "type": "rover_about",
+      "name": "About this item",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Reads its content from product metafields, so each product shows its own. Nothing appears on a product with none filled in."
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "About this item"
+        },
+        {
+          "type": "text",
+          "id": "bullets_metafield",
+          "label": "Bullets metafield",
+          "info": "namespace.key of a list of single line text.",
+          "default": "custom.key_benefits"
+        },
+        {
+          "type": "header",
+          "content": "Attribute rows"
+        },
+        {
+          "type": "text",
+          "id": "row_1_label",
+          "label": "Row 1 label",
+          "default": "Skin type"
+        },
+        {
+          "type": "text",
+          "id": "row_1_metafield",
+          "label": "Row 1 metafield",
+          "info": "namespace.key, e.g. shopify.skin-type"
+        },
+        {
+          "type": "text",
+          "id": "row_2_label",
+          "label": "Row 2 label",
+          "default": "Benefits"
+        },
+        {
+          "type": "text",
+          "id": "row_2_metafield",
+          "label": "Row 2 metafield",
+          "info": "namespace.key, e.g. shopify.cosmetic-benefits"
+        }
+      ]
+    },
+    {
+      "type": "rover_delivery",
+      "name": "Delivery estimate & stock",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Answers what a cash-on-delivery shopper asks before buying: is it in stock, when does it arrive, and can I pay at the door. Keep the lead time and cut-off honest; the countdown is only persuasive while it is true."
+        },
+        {
+          "type": "header",
+          "content": "Stock"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_stock",
+          "label": "Show stock status",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "in_stock_text",
+          "label": "In stock text",
+          "default": "In stock"
+        },
+        {
+          "type": "text",
+          "id": "out_of_stock_text",
+          "label": "Out of stock text",
+          "default": "Out of stock"
+        },
+        {
+          "type": "header",
+          "content": "Delivery estimate"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_estimate",
+          "label": "Show delivery estimate",
+          "default": true
+        },
+        {
+          "type": "number",
+          "id": "min_days",
+          "label": "Fastest delivery (working days)",
+          "default": 1
+        },
+        {
+          "type": "number",
+          "id": "max_days",
+          "label": "Slowest delivery (working days)",
+          "default": 2
+        },
+        {
+          "type": "range",
+          "id": "cutoff_hour",
+          "min": 0,
+          "max": 23,
+          "step": 1,
+          "unit": "h",
+          "label": "Order cut-off hour",
+          "default": 16,
+          "info": "Orders placed before this hour ship the same day. Store time."
+        },
+        {
+          "type": "text",
+          "id": "closed_days",
+          "label": "Non-working days",
+          "default": "0,6",
+          "info": "Day numbers separated by commas. 0 is Sunday, 6 is Saturday."
+        },
+        {
+          "type": "text",
+          "id": "estimate_text",
+          "label": "Estimate wording",
+          "default": "Get it [range]",
+          "info": "[range] is replaced with the delivery date."
+        },
+        {
+          "type": "text",
+          "id": "countdown_text",
+          "label": "Countdown wording",
+          "default": "Order in [time]"
+        },
+        {
+          "type": "text",
+          "id": "tomorrow_text",
+          "label": "Word for tomorrow",
+          "default": "Tomorrow"
+        },
+        {
+          "type": "header",
+          "content": "Payment"
+        },
+        {
+          "type": "text",
+          "id": "cod_text",
+          "label": "Payment note",
+          "default": "Cash on Delivery available",
+          "info": "Leave empty to hide."
+        },
+        {
+          "type": "header",
+          "content": "Colours"
+        },
+        {
+          "type": "color",
+          "id": "stock_color",
+          "label": "In-stock dot colour",
+          "info": "Leave empty to keep the default green."
+        },
+        {
+          "type": "color",
+          "id": "countdown_color",
+          "label": "Countdown pill colour",
+          "default": "#FDC3B7",
+          "info": "Used for the 'Order in' pill. A warm colour reads as urgency without shouting."
+        }
+      ]
+    },
+    {
+      "type": "rover_trust_row",
+      "name": "Reassurance strip",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Four short promises shown under the buy buttons. Leave a label empty to drop that item. Only promise what the store actually does."
+        },
+        {
+          "type": "select",
+          "id": "icon_1",
+          "label": "Icon 1",
+          "options": [
+            {
+              "value": "check",
+              "label": "Tick"
+            },
+            {
+              "value": "delivery",
+              "label": "Delivery"
+            },
+            {
+              "value": "cash",
+              "label": "Cash"
+            },
+            {
+              "value": "lock",
+              "label": "Lock"
+            },
+            {
+              "value": "leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "return",
+              "label": "Returns"
+            }
+          ],
+          "default": "check"
+        },
+        {
+          "type": "text",
+          "id": "label_1",
+          "label": "Label 1",
+          "default": "100% authentic"
+        },
+        {
+          "type": "text",
+          "id": "sub_1",
+          "label": "Sub-line 1"
+        },
+        {
+          "type": "select",
+          "id": "icon_2",
+          "label": "Icon 2",
+          "options": [
+            {
+              "value": "check",
+              "label": "Tick"
+            },
+            {
+              "value": "delivery",
+              "label": "Delivery"
+            },
+            {
+              "value": "cash",
+              "label": "Cash"
+            },
+            {
+              "value": "lock",
+              "label": "Lock"
+            },
+            {
+              "value": "leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "return",
+              "label": "Returns"
+            }
+          ],
+          "default": "delivery"
+        },
+        {
+          "type": "text",
+          "id": "label_2",
+          "label": "Label 2",
+          "default": "Fast UAE delivery"
+        },
+        {
+          "type": "text",
+          "id": "sub_2",
+          "label": "Sub-line 2"
+        },
+        {
+          "type": "select",
+          "id": "icon_3",
+          "label": "Icon 3",
+          "options": [
+            {
+              "value": "check",
+              "label": "Tick"
+            },
+            {
+              "value": "delivery",
+              "label": "Delivery"
+            },
+            {
+              "value": "cash",
+              "label": "Cash"
+            },
+            {
+              "value": "lock",
+              "label": "Lock"
+            },
+            {
+              "value": "leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "return",
+              "label": "Returns"
+            }
+          ],
+          "default": "cash"
+        },
+        {
+          "type": "text",
+          "id": "label_3",
+          "label": "Label 3",
+          "default": "Cash on Delivery"
+        },
+        {
+          "type": "text",
+          "id": "sub_3",
+          "label": "Sub-line 3"
+        },
+        {
+          "type": "select",
+          "id": "icon_4",
+          "label": "Icon 4",
+          "options": [
+            {
+              "value": "check",
+              "label": "Tick"
+            },
+            {
+              "value": "delivery",
+              "label": "Delivery"
+            },
+            {
+              "value": "cash",
+              "label": "Cash"
+            },
+            {
+              "value": "lock",
+              "label": "Lock"
+            },
+            {
+              "value": "leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "return",
+              "label": "Returns"
+            }
+          ],
+          "default": "lock"
+        },
+        {
+          "type": "text",
+          "id": "label_4",
+          "label": "Label 4",
+          "default": "Secure payment"
+        },
+        {
+          "type": "text",
+          "id": "sub_4",
+          "label": "Sub-line 4"
+        },
+        {
+          "type": "header",
+          "content": "Colours"
+        },
+        {
+          "type": "color",
+          "id": "trust_accent",
+          "label": "Icon colour",
+          "info": "Leave empty to follow the section colour scheme."
+        },
+        {
+          "type": "color",
+          "id": "trust_circle",
+          "label": "Icon circle colour",
+          "info": "The filled circle behind each icon. Leave empty for a faint tint of the text colour.",
+          "default": "#FFD6CE"
+        }
+      ]
+    },
+    {
+      "type": "rover_whatsapp",
+      "name": "Ask on WhatsApp",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "A real person to ask, on the app UAE shoppers already use. The message arrives with the product name filled in."
+        },
+        {
+          "type": "text",
+          "id": "whatsapp_number",
+          "label": "WhatsApp number",
+          "default": "971556407089",
+          "info": "Country code first, digits only."
+        },
+        {
+          "type": "text",
+          "id": "whatsapp_label",
+          "label": "Button label",
+          "default": "Questions? Ask on WhatsApp"
+        },
+        {
+          "type": "text",
+          "id": "whatsapp_message",
+          "label": "Pre-filled message",
+          "default": "Hi Rover Island, I have a question about [product]",
+          "info": "[product] and [url] are replaced."
+        },
+        {
+          "type": "header",
+          "content": "Colours"
+        },
+        {
+          "type": "color",
+          "id": "whatsapp_color",
+          "label": "Button colour",
+          "info": "Leave empty to keep WhatsApp green."
+        }
+      ]
+    },
+    {
+      "type": "rover_reward_bar",
+      "name": "Reward progress bar",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Amounts, labels and messages are set once in Theme settings > Reward Progress Bar, so every product shows the same goals."
+        }
+      ]
+    },
+    {
       "type": "@app"
     },
     {
@@ -792,6 +1354,86 @@
       ]
     },
     {
+      "type": "rover_rating",
+      "name": "Rating badge",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Shows the review score and count from the review app. Nothing appears until a product has its first review."
+        },
+        {
+          "type": "color",
+          "id": "star_color",
+          "label": "Star colour",
+          "default": "#F5A623"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_count",
+          "label": "Show review count",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "count_label_one",
+          "label": "Word for one review",
+          "default": "review"
+        },
+        {
+          "type": "text",
+          "id": "count_label_many",
+          "label": "Word for many reviews",
+          "default": "reviews"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_sku",
+          "label": "Show SKU on the right",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "sku_label",
+          "label": "SKU label",
+          "default": "SKU"
+        }
+      ]
+    },
+    {
+      "type": "rover_brand",
+      "name": "Brand link",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Shows the product vendor as a link to that brand collection, falling back to the vendor listing when no collection matches."
+        },
+        {
+          "type": "checkbox",
+          "id": "show_arrow",
+          "label": "Show arrow",
+          "default": true
+        },
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Style",
+          "options": [
+            {
+              "value": "bar",
+              "label": "Bar"
+            },
+            {
+              "value": "plain",
+              "label": "Plain text"
+            }
+          ],
+          "default": "bar"
+        }
+      ]
+    },
+    {
       "type": "title",
       "name": "t:sections.main-product.blocks.title.name",
       "limit": 1
@@ -799,7 +1441,16 @@
     {
       "type": "price",
       "name": "t:sections.main-product.blocks.price.name",
-      "limit": 1
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_tax_note",
+          "label": "Show tax and shipping note",
+          "info": "The \"Shipping calculated at checkout\" line under the price.",
+          "default": false
+        }
+      ]
     },
     {
       "type": "sku",
@@ -868,8 +1519,18 @@
           "label": "t:sections.main-product.blocks.inventory.settings.show_inventory_quantity.label",
           "default": true
         },
-        { "type": "color", "id": "in_stock_color",  "label": "In stock color",  "default": "#00df0bff" },
-        { "type": "color", "id": "low_stock_color", "label": "Low stock color", "default": "#e46300ff" }
+        {
+          "type": "color",
+          "id": "in_stock_color",
+          "label": "In stock color",
+          "default": "#00df0bff"
+        },
+        {
+          "type": "color",
+          "id": "low_stock_color",
+          "label": "Low stock color",
+          "default": "#e46300ff"
+        }
       ]
     },
     {
@@ -955,8 +1616,14 @@
           "id": "rover_sticky_atc_trigger",
           "label": "Show button",
           "options": [
-            { "value": "out_of_view", "label": "Whenever the main button is out of view" },
-            { "value": "scrolled_past", "label": "Only after scrolling past the main button" }
+            {
+              "value": "out_of_view",
+              "label": "Whenever the main button is out of view"
+            },
+            {
+              "value": "scrolled_past",
+              "label": "Only after scrolling past the main button"
+            }
           ],
           "default": "out_of_view"
         },
@@ -965,8 +1632,14 @@
           "id": "rover_sticky_atc_max_width",
           "label": "Show on screens up to",
           "options": [
-            { "value": "749", "label": "Phones (749px)" },
-            { "value": "989", "label": "Phones and tablets (989px)" }
+            {
+              "value": "749",
+              "label": "Phones (749px)"
+            },
+            {
+              "value": "989",
+              "label": "Phones and tablets (989px)"
+            }
           ],
           "default": "749"
         },
@@ -974,6 +1647,26 @@
           "type": "checkbox",
           "id": "rover_sticky_atc_tracking",
           "label": "Push click event to dataLayer",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "rover_sticky_atc_quantity",
+          "label": "Show quantity in the sticky bar",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "rover_sticky_atc_desktop",
+          "label": "Show on desktop too",
+          "info": "On a wide screen the bar also carries the product photo, title, delivery promise and price.",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "rover_sticky_atc_variant",
+          "label": "Show the variant picker in the sticky bar",
+          "info": "Lets a shopper change shade or size without scrolling back up. Products with a single variant are left alone.",
           "default": true
         }
       ]
@@ -1002,8 +1695,14 @@
           "id": "heading_style",
           "label": "Heading style",
           "options": [
-            { "value": "label", "label": "Small uppercase label" },
-            { "value": "title", "label": "Heading font" }
+            {
+              "value": "label",
+              "label": "Small uppercase label"
+            },
+            {
+              "value": "title",
+              "label": "Heading font"
+            }
           ],
           "default": "label"
         },
@@ -1044,9 +1743,18 @@
           "id": "sort_order",
           "label": "Order",
           "options": [
-            { "value": "manual", "label": "As arranged in the metafield" },
-            { "value": "price_ascending", "label": "Price, low to high" },
-            { "value": "price_descending", "label": "Price, high to low" }
+            {
+              "value": "manual",
+              "label": "As arranged in the metafield"
+            },
+            {
+              "value": "price_ascending",
+              "label": "Price, low to high"
+            },
+            {
+              "value": "price_descending",
+              "label": "Price, high to low"
+            }
           ],
           "default": "manual"
         },
@@ -1088,8 +1796,14 @@
           "id": "layout_mobile",
           "label": "Mobile layout",
           "options": [
-            { "value": "carousel", "label": "Swipe carousel" },
-            { "value": "stack", "label": "Stacked list" }
+            {
+              "value": "carousel",
+              "label": "Swipe carousel"
+            },
+            {
+              "value": "stack",
+              "label": "Stacked list"
+            }
           ],
           "default": "carousel"
         },
@@ -1098,8 +1812,14 @@
           "id": "layout_desktop",
           "label": "Desktop layout",
           "options": [
-            { "value": "carousel", "label": "Carousel" },
-            { "value": "stack", "label": "Stacked list" }
+            {
+              "value": "carousel",
+              "label": "Carousel"
+            },
+            {
+              "value": "stack",
+              "label": "Stacked list"
+            }
           ],
           "default": "carousel"
         },
@@ -1126,8 +1846,14 @@
           "id": "image_ratio",
           "label": "Image shape",
           "options": [
-            { "value": "0.75", "label": "Portrait" },
-            { "value": "1", "label": "Square" }
+            {
+              "value": "0.75",
+              "label": "Portrait"
+            },
+            {
+              "value": "1",
+              "label": "Square"
+            }
           ],
           "default": "0.75"
         },
@@ -2587,6 +3313,51 @@
       "unit": "px",
       "label": "t:sections.all.padding.padding_bottom",
       "default": 36
+    },
+    {
+      "type": "header",
+      "content": "Mobile image"
+    },
+    {
+      "type": "range",
+      "id": "rover_mobile_media_height",
+      "min": 30,
+      "max": 80,
+      "step": 2,
+      "unit": "vh",
+      "label": "Product image height on mobile",
+      "info": "Lower it so the title and price are visible without scrolling.",
+      "default": 38
+    },
+    {
+      "type": "header",
+      "content": "Phone gallery"
+    },
+    {
+      "type": "checkbox",
+      "id": "rover_mobile_gallery",
+      "label": "Collage gallery on phones",
+      "info": "First slide shows four photos at once; each photo then gets its own slide. A product with one photo just shows it.",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "height",
+      "min": 220,
+      "max": 420,
+      "step": 10,
+      "unit": "px",
+      "label": "Gallery height",
+      "default": 300
+    },
+    {
+      "type": "range",
+      "id": "collage_count",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "label": "Photos in the collage",
+      "default": 4
     }
   ]
 }

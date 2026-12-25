@@ -1,0 +1,43 @@
+{%- comment -%}
+  Rover Island — how many free gifts the cart has earned.
+
+  Outputs a single number. Mirrors the Buy X Get Y discounts: the highest reward tier
+  the eligible cart total has reached decides how many gifts are allowed.
+
+  Usage:
+  {% capture allowed %}{% render 'rover-gift-allowance' %}{% endcapture %}
+  {% assign allowed = allowed | plus: 0 %}
+{%- endcomment -%}
+{%- liquid
+  capture rover_eligible_total
+    render 'rover-reward-total'
+  endcapture
+  assign total = rover_eligible_total | plus: 0
+
+  assign tier_1 = settings.rover_reward_tier_1_amount | default: 0
+  assign market_threshold = localization.market.metafields.custom.cart_progress_threshold_number
+  if market_threshold != blank and market_threshold > 0
+    assign tier_1 = market_threshold
+  endif
+  assign tier_2 = settings.rover_reward_tier_2_amount | default: 0
+  assign tier_3 = settings.rover_reward_tier_3_amount | default: 0
+
+  assign allowed = 0
+
+  assign cents_1 = tier_1 | times: 100
+  if tier_1 > 0 and total >= cents_1
+    assign allowed = settings.rover_reward_tier_1_gifts | default: 0
+  endif
+
+  assign cents_2 = tier_2 | times: 100
+  if tier_2 > 0 and total >= cents_2
+    assign allowed = settings.rover_reward_tier_2_gifts | default: 0
+  endif
+
+  assign cents_3 = tier_3 | times: 100
+  if tier_3 > 0 and total >= cents_3
+    assign allowed = settings.rover_reward_tier_3_gifts | default: 0
+  endif
+
+  echo allowed
+-%}

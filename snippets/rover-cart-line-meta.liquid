@@ -1,0 +1,36 @@
+{%- comment -%}
+  Rover Island — the two lines under a cart item's price.
+
+  What a shopper wants to know about a line they have already chosen is how
+  much they are saving and what the line costs. Dawn answers the second in a
+  separate cell on the far right, which reads as a price list rather than a
+  basket; here both sit under the price, which is why Dawn's own totals cells
+  are hidden in CSS.
+
+  Accepts:
+  - item: {Object} the cart line item
+
+  Usage: {% render 'rover-cart-line-meta', item: item %}
+{%- endcomment -%}
+{%- liquid
+  assign variant = item.variant
+  assign saving = 0
+  if variant.compare_at_price > variant.price
+    assign saving = variant.compare_at_price | minus: variant.price | times: item.quantity
+  endif
+  assign saving_money = saving | money
+  assign line_money = item.original_line_price | money
+-%}
+
+<div class="rover-line">
+  {%- if saving > 0 -%}
+    {%- capture save_text -%}
+      {{- 'sections.cart.rover_you_save' | t: amount: saving_money -}}
+    {%- endcapture -%}
+    {%- render 'rover-status-pill', tone: 'success', text: save_text -%}
+  {%- endif -%}
+
+  <div class="rover-line__total">
+    {{- 'sections.cart.rover_line_total' | t: count: item.quantity, amount: line_money -}}
+  </div>
+</div>

@@ -1,0 +1,28 @@
+{%- comment -%}
+  Rover Island — the cart page's reward bar and gift picker in one section.
+
+  Shopify returns at most five rendered sections per cart request, and Dawn already asks
+  for four. Keeping both components in a single section leaves the cart update inside one
+  round trip; asking for them separately took the request over the limit, and Shopify then
+  returned no sections at all.
+{%- endcomment -%}
+
+<rover-cart-rewards>
+  <rover-reward-bar
+    data-section-id="rover-reward-bar"
+    data-placement="cart"
+    data-currency="{{ cart.currency.iso_code }}"
+  >
+    {%- render 'rover-reward-bar' -%}
+  </rover-reward-bar>
+  <rover-gift-picker data-section-id="rover-gift-picker" data-placement="cart">
+    {%- render 'rover-gift-picker' -%}
+  </rover-gift-picker>
+</rover-cart-rewards>
+
+{% schema %}
+{
+  "name": "Cart rewards",
+  "settings": []
+}
+{% endschema %}

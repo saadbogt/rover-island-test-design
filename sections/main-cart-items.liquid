@@ -4,6 +4,8 @@
 {{ 'component-price.css' | asset_url | stylesheet_tag }}
 {{ 'component-discounts.css' | asset_url | stylesheet_tag }}
 {{ 'quantity-popover.css' | asset_url | stylesheet_tag }}
+{{ 'rover-cart.css' | asset_url | stylesheet_tag }}
+{%- render 'rover-status-vars' -%}
 
 {%- style -%}
   .section-{{ section.id }}-padding {
@@ -37,7 +39,24 @@
     </div>
         {% comment %}--------------------------START-------------------------CUSTOM PROGRESS BAR ROVER {% endcomment %}
 {%- unless settings.cart_type == 'drawer' -%}
-	{% render 'cart-progress-bar-custom' %}
+	{{ 'component-rover-reward-bar.css' | asset_url | stylesheet_tag }}
+	{{ 'component-rover-gift.css' | asset_url | stylesheet_tag }}
+	<script src="{{ 'rover-track.js' | asset_url }}" defer="defer"></script>
+	<script src="{{ 'rover-cart-events.js' | asset_url }}" defer="defer"></script>
+	<script src="{{ 'rover-reward-bar.js' | asset_url }}" defer="defer"></script>
+	<script src="{{ 'rover-gift.js' | asset_url }}" defer="defer"></script>
+	<rover-cart-rewards id="rover-cart-rewards" data-rover-section="rover-cart-rewards">
+	  <rover-reward-bar
+	    data-section-id="rover-reward-bar"
+	    data-placement="cart"
+	    data-currency="{{ cart.currency.iso_code }}"
+	  >
+	    {%- render 'rover-reward-bar' -%}
+	  </rover-reward-bar>
+	  <rover-gift-picker data-section-id="rover-gift-picker" data-placement="cart">
+	    {%- render 'rover-gift-picker' -%}
+	  </rover-gift-picker>
+	</rover-cart-rewards>
 {%- endunless -%}
     {% comment %}------------------------END---------------------------CUSTOM PROGRESS BAR ROVER {% endcomment %}
 
@@ -115,6 +134,13 @@
                         <p class="caption-with-letter-spacing">{{ item.product.vendor }}</p>
                       {%- endif -%}
 
+                      {%- if item.product.tags contains 'free-gift' or item.final_price == 0 -%}
+                        <span class="rover-gift-badge">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M3 12h18M12 8v13"/><path d="M12 8S9.5 3 7.5 4.5 9 8 12 8zM12 8s2.5-5 4.5-3.5S15 8 12 8z"/></svg>
+                          {{ 'sections.cart.rover_free_gift' | t }}
+                        </span>
+                      {%- endif -%}
+
                       <div class="cart-item__title">
                         <a href="{{ item.url }}" class="cart-item__name h4 break">{{ item.product.title | escape }}</a>
                         {%- assign cart_disclosure_modal_id = 'CartDisclosureModal-cart-' | append: item.key | replace: ':', '-' -%}
@@ -124,26 +150,7 @@
                         -%}
                       </div>
 
-                      {%- if item.original_price != item.final_price -%}
-                        <div class="cart-item__discounted-prices">
-                          <span class="visually-hidden">
-                            {{ 'products.product.price.regular_price' | t }}
-                          </span>
-                          <s class="cart-item__old-price product-option">
-                            {{- item.original_price | money -}}
-                          </s>
-                          <span class="visually-hidden">
-                            {{ 'products.product.price.sale_price' | t }}
-                          </span>
-                          <strong class="cart-item__final-price product-option">
-                            {{ item.final_price | money }}
-                          </strong>
-                        </div>
-                      {%- else -%}
-                        <div class="product-option">
-                          {{ item.original_price | money }}
-                        </div>
-                      {%- endif -%}
+                      {%- render 'rover-cart-line-price', item: item -%}
 
                       {%- if item.product.has_only_default_variant == false
                         or item.properties.size != 0
@@ -181,14 +188,8 @@
                         <p class="product-option">{{ item.selling_plan_allocation.selling_plan.name }}</p>
                       {%- endif -%}
 
-                      <ul class="discounts list-unstyled" role="list" aria-label="{{ 'customer.order.discount' | t }}">
-                        {%- for discount in item.line_level_discount_allocations -%}
-                          <li class="discounts__discount">
-                            {{- 'icon-discount.svg' | inline_asset_content -}}
-                            {{ discount.discount_application.title | escape }}
-                          </li>
-                        {%- endfor -%}
-                      </ul>
+                      {%- render 'rover-cart-line-meta', item: item -%}
+
                     </td>
 
                     <td class="cart-item__totals right medium-hide large-up-hide">
@@ -410,6 +411,8 @@
                             {%- endif -%}
                           </div>
                         {%- endif -%}
+                        {%- render 'rover-line-discounts', item: item, label: section.settings.rover_discount_label -%}
+
                         <div class="cart-item__error" id="Line-item-error-{{ item.index | plus: 1 }}" role="alert">
                           <small class="cart-item__error-text"></small>
                           <span class="svg-wrapper">
@@ -481,6 +484,13 @@
       "id": "color_scheme",
       "label": "t:sections.all.colors.label",
       "default": "scheme-1"
+    },
+    {
+      "type": "text",
+      "id": "rover_discount_label",
+      "label": "Line discount wording",
+      "info": "Shown on a cart line in place of the discount name Shopify stores, which is written for your reports rather than for shoppers. Leave empty to show that name.",
+      "default": "Free gifts"
     },
     {
       "type": "header",
