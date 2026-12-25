@@ -2,6 +2,8 @@
 {{ 'component-totals.css' | asset_url | stylesheet_tag }}
 {{ 'component-price.css' | asset_url | stylesheet_tag }}
 {{ 'component-discounts.css' | asset_url | stylesheet_tag }}
+{{ 'rover-cart.css' | asset_url | stylesheet_tag }}
+{%- render 'rover-status-vars' -%}
 
 {%- style -%}
   .section-{{ section.id }}-padding {
@@ -16,6 +18,42 @@
     }
   }
 {%- endstyle -%}
+
+{%- liquid
+  comment
+    Shopify knows the price after compare-at, not before it, so the
+    "price" line is rebuilt from each variant's compare-at. Product
+    savings is the brand's own sale; cart discounts are what this cart
+    earned. They are shown apart because a shopper reads them differently.
+  endcomment
+  assign rover_price_before = 0
+  for line in cart.items
+    assign line_was = line.variant.compare_at_price | default: line.variant.price
+    if line_was < line.variant.price
+      assign line_was = line.variant.price
+    endif
+    assign line_was_total = line_was | times: line.quantity
+    assign rover_price_before = rover_price_before | plus: line_was_total
+  endfor
+
+  assign rover_product_savings = rover_price_before | minus: cart.items_subtotal_price
+  if rover_product_savings < 0
+    assign rover_product_savings = 0
+  endif
+
+  assign rover_cart_discounts = cart.items_subtotal_price | minus: cart.total_price
+  if rover_cart_discounts < 0
+    assign rover_cart_discounts = 0
+  endif
+
+  assign rover_total_savings = rover_product_savings | plus: rover_cart_discounts
+
+  assign rover_delivery_goal = settings.rover_reward_tier_1_amount | default: 0 | times: 100
+  assign rover_free_delivery = false
+  if rover_delivery_goal > 0 and cart.total_price >= rover_delivery_goal
+    assign rover_free_delivery = true
+  endif
+-%}
 
 <div
   class="gradient color-{{ section.settings.color_scheme }}{% if cart == empty %} is-empty{% endif %}"
@@ -44,64 +82,7 @@
               {% render block %}
             {%- when 'subtotal' -%}
               <div class="js-contents" {{ block.shopify_attributes }}>
-                <div>
-                  {%- if cart.cart_level_discount_applications.size > 0 -%}
-                    <ul class="discounts list-unstyled" role="list" aria-label="{{ 'customer.order.discount' | t }}">
-                      {%- for discount in cart.cart_level_discount_applications -%}
-                        <li class="discounts__discount discounts__discount--position">
-                          {{- 'icon-discount.svg' | inline_asset_content -}}
-                          {{ discount.title | escape }}
-                          (-{{ discount.total_allocated_amount | money }})
-                        </li>
-                      {%- endfor -%}
-                    </ul>
-                  {%- endif -%}
-                </div>
-
-                <div class="totals">
-                  <h2 class="totals__total">{{ 'sections.cart.estimated_total' | t }}</h2>
-                  <p class="totals__total-value">{{ cart.total_price | money_with_currency }}</p>
-                </div>
-
-                <small class="tax-note caption-large rte">
-                  {%- if cart.duties_included and cart.taxes_included -%}
-                    {%- if shop.shipping_policy.body == blank -%}
-                      {{ 'sections.cart.duties_and_taxes_included_shipping_at_checkout_without_policy' | t }}
-                    {%- else -%}
-                      {{
-                        'sections.cart.duties_and_taxes_included_shipping_at_checkout_with_policy_html'
-                        | t: link: shop.shipping_policy.url
-                      }}
-                    {%- endif -%}
-                  {%- elsif cart.duties_included == false and cart.taxes_included -%}
-                    {%- if shop.shipping_policy.body == blank -%}
-                      {{ 'sections.cart.taxes_included_shipping_at_checkout_without_policy' | t }}
-                    {%- else -%}
-                      {{
-                        'sections.cart.taxes_included_shipping_at_checkout_with_policy_html'
-                        | t: link: shop.shipping_policy.url
-                      }}
-                    {%- endif -%}
-                  {%- elsif cart.duties_included and cart.taxes_included == false -%}
-                    {%- if shop.shipping_policy.body == blank -%}
-                      {{ 'sections.cart.duties_included_taxes_at_checkout_shipping_at_checkout_without_policy' | t }}
-                    {%- else -%}
-                      {{
-                        'sections.cart.duties_included_taxes_at_checkout_shipping_at_checkout_with_policy_html'
-                        | t: link: shop.shipping_policy.url
-                      }}
-                    {%- endif -%}
-                  {%- elsif cart.duties_included == false and cart.taxes_included == false -%}
-                    {%- if shop.shipping_policy.body == blank -%}
-                      {{ 'sections.cart.taxes_at_checkout_shipping_at_checkout_without_policy' | t }}
-                    {%- else -%}
-                      {{
-                        'sections.cart.taxes_at_checkout_shipping_at_checkout_with_policy_html'
-                        | t: link: shop.shipping_policy.url
-                      }}
-                    {%- endif -%}
-                  {%- endif -%}
-                </small>
+                {%- render 'rover-cart-summary', price_before: rover_price_before, product_savings: rover_product_savings, cart_discounts: rover_cart_discounts, total_savings: rover_total_savings, free_delivery: rover_free_delivery -%}
               </div>
             {%- else -%}
               <div class="cart__ctas" {{ block.shopify_attributes }}>
@@ -127,11 +108,15 @@
           {%- endcase -%}
         {% endfor %}
 
+        {%- render 'rover-cart-trust' -%}
+
         <div id="cart-errors"></div>
       </div>
     </div>
   </div>
 </div>
+
+{%- render 'rover-cart-sticky', total_savings: rover_total_savings -%}
 
 {% schema %}
 {

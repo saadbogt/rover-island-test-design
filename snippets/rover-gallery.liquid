@@ -1,0 +1,90 @@
+{%- comment -%}
+  Rover Island — phone gallery.
+
+  The first slide is a collage: the main shot large on one side, the next three
+  stacked beside it, so four photos are on screen before anyone swipes. Each
+  tile jumps to that photo's own slide. After the collage every photo gets a
+  full slide of its own.
+
+  A product with one photo gets that photo, nothing else — no collage, no dots.
+
+  Scroll-snap does the paging, so there is no slider library and no layout
+  shift: the browser lays the row out and the dots only follow along.
+
+  Accepts:
+  - product: {Object} the product being viewed
+  - block: {Object} the main-product block holding the settings
+
+  Usage:
+  {% render 'rover-gallery', product: product, block: block %}
+{%- endcomment -%}
+
+{%- liquid
+  assign media = product.media
+  assign count = media.size
+  assign collage_count = block.settings.collage_count | default: 4
+-%}
+
+{%- if count > 0 -%}
+  <rover-gallery
+    class="rover-gallery"
+    style="--rover-gallery-h: {{ block.settings.height | default: 300 }}px;"
+    {{ block.shopify_attributes }}
+  >
+    <div class="rover-gallery__track" data-rg-track>
+      {%- if count > 1 -%}
+        <div class="rover-gallery__slide rover-gallery__slide--collage" data-rg-slide="0">
+          <button type="button" class="rover-gallery__tile rover-gallery__tile--lead" data-rg-go="1" aria-label="{{ 'products.product.media.gallery_viewer' | t | default: 'View image 1' }}">
+            {{ media[0] | image_url: width: 900 | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '60vw', widths: '300,450,600,900', alt: media[0].alt | escape }}
+          </button>
+          <div class="rover-gallery__stack">
+            {%- for item in media offset: 1 limit: 3 -%}
+              <button type="button" class="rover-gallery__tile" data-rg-go="{{ forloop.index | plus: 1 }}" aria-label="View image {{ forloop.index | plus: 1 }}">
+                {{ item | image_url: width: 400 | image_tag: loading: 'lazy', sizes: '35vw', widths: '150,250,400', alt: item.alt | escape }}
+              </button>
+            {%- endfor -%}
+          </div>
+        </div>
+      {%- endif -%}
+
+      {%- for item in media -%}
+        <div class="rover-gallery__slide" data-rg-slide="{{ forloop.index }}" data-rg-media="{{ item.id }}">
+          {{ item | image_url: width: 900 | image_tag: loading: 'lazy', sizes: '92vw', widths: '300,450,600,900', alt: item.alt | escape }}
+        </div>
+      {%- endfor -%}
+    </div>
+
+    {%- comment -%}
+      Which photo belongs to which variant. Dawn swaps its own gallery on a
+      variant change but this one is a separate element, so it needs the
+      mapping to follow along. Variants without their own photo are left
+      out, and the gallery then stays where it is.
+    {%- endcomment -%}
+    {%- capture variant_media -%}
+      {%- assign sep = '' -%}
+      {%- for v in product.variants -%}
+        {%- if v.featured_media -%}
+          {{- sep -}}"{{ v.id }}":{{ v.featured_media.id }}
+          {%- assign sep = ',' -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- if variant_media != blank -%}
+      <script type="application/json" data-rg-variants>{ {{ variant_media }} }</script>
+    {%- endif -%}
+
+    {%- assign dot_limit = 8 -%}
+    {%- if count > 1 and count <= dot_limit -%}
+      {%- assign dot_count = count | plus: 1 -%}
+      <div class="rover-gallery__dots" role="tablist" aria-label="Gallery">
+        {%- for i in (1..dot_count) -%}
+          <button type="button" class="rover-gallery__dot{% if forloop.first %} is-on{% endif %}" data-rg-dot="{{ forloop.index0 }}" role="tab" aria-label="Go to slide {{ forloop.index }}"></button>
+        {%- endfor -%}
+      </div>
+    {%- elsif count > dot_limit -%}
+      <div class="rover-gallery__counter" data-rg-counter aria-live="polite">
+        <span data-rg-current>1</span> / {{ count | plus: 1 }}
+      </div>
+    {%- endif -%}
+  </rover-gallery>
+{%- endif -%}

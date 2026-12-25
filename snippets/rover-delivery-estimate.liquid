@@ -1,0 +1,67 @@
+{%- comment -%}
+  Rover Island — delivery estimate, cut-off countdown and payment reassurance.
+
+  Everything a cash-on-delivery shopper asks before buying: is it in stock, when does it
+  arrive, how late can I order today, and can I pay at the door.
+
+  Accepts:
+  - block: {Object} the main-product block holding the settings
+
+  Usage:
+  {% render 'rover-delivery-estimate', block: block %}
+{%- endcomment -%}
+
+{%- assign countdown_colour = block.settings.countdown_color | default: "#FDC3B7" -%}
+<div
+  class="rover-delivery"
+  style="--rover-countdown-bg: {{ countdown_colour }};{% if block.settings.stock_color != blank %} --rover-stock: {{ block.settings.stock_color }}; --rover-stock-ring: {{ block.settings.stock_color | color_modify: 'alpha', 0.16 }};{% endif %}"
+  {{ block.shopify_attributes }}
+>
+  {%- if block.settings.show_stock -%}
+    <p class="rover-delivery__row">
+      <span class="rover-delivery__dot{% unless product.available %} is-out{% endunless %}" aria-hidden="true"></span>
+      <span class="rover-delivery__stock">
+        {%- if product.available -%}
+          {{ block.settings.in_stock_text }}
+        {%- else -%}
+          {{ block.settings.out_of_stock_text }}
+        {%- endif -%}
+      </span>
+    </p>
+  {%- endif -%}
+
+  {%- if product.available and block.settings.show_estimate -%}
+    <rover-delivery-estimate
+      class="rover-delivery__row rover-delivery__estimate"
+      data-min="{{ block.settings.min_days }}"
+      data-max="{{ block.settings.max_days }}"
+      data-cutoff="{{ block.settings.cutoff_hour }}"
+      data-offset="{{ 'now' | date: '%z' }}"
+      data-closed="{{ block.settings.closed_days }}"
+      data-text-by="{{ block.settings.estimate_text | escape }}"
+      data-text-order-in="{{ block.settings.countdown_text | escape }}"
+      data-text-tomorrow="{{ block.settings.tomorrow_text | escape }}"
+      data-text-hm="[h]h [m]m"
+      data-text-m="[m]m"
+    >
+      <span class="rover-delivery__icon" aria-hidden="true">
+        {%- render 'rover-reward-icon', name: 'delivery', reached: false -%}
+      </span>
+      <span data-rde-text></span>
+      <span class="rover-delivery__countdown" data-rde-countdown hidden></span>
+    </rover-delivery-estimate>
+  {%- endif -%}
+
+  {%- if block.settings.cod_text != blank -%}
+    <p class="rover-delivery__row rover-delivery__cod">
+      <span class="rover-delivery__icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <rect x="2.5" y="6" width="19" height="12" rx="2" />
+          <circle cx="12" cy="12" r="2.5" />
+          <path d="M6 9.5v5M18 9.5v5" />
+        </svg>
+      </span>
+      <span>{{ block.settings.cod_text }}</span>
+    </p>
+  {%- endif -%}
+</div>

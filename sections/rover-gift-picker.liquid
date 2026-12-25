@@ -1,0 +1,17 @@
+{%- comment -%}
+  Rover Island — free gift picker section.
+
+  Exists so the picker can be re-rendered on its own through Shopify's Section Rendering
+  API after every cart change. It is placed on the page as a snippet, not as a section.
+{%- endcomment -%}
+
+<rover-gift-picker data-section-id="rover-gift-picker">
+  {%- render 'rover-gift-picker' -%}
+</rover-gift-picker>
+
+{% schema %}
+{
+  "name": "Free gift picker",
+  "settings": []
+}
+{% endschema %}

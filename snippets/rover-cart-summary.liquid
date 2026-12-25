@@ -1,0 +1,66 @@
+{%- comment -%}
+  Rover Island — the order summary card.
+
+  Four lines a shopper checks before paying: what the goods cost at full
+  price, what came off, what delivery costs, and the total. Savings are
+  split in two because they come from different places and mean different
+  things: product savings are the brand's sale, discounts and free gifts are
+  what this cart earned.
+
+  Usage: {% render 'rover-cart-summary' %}
+{%- endcomment -%}
+
+<div class="rover-sum">
+  <h2 class="rover-sum__heading">{{ 'sections.cart.rover_summary_heading' | t }}</h2>
+
+  <div class="rover-sum__row">
+    <span class="rover-sum__label">{{ 'sections.cart.rover_summary_price' | t: count: cart.item_count }}</span>
+    <span class="rover-sum__value">{{ price_before | money }}</span>
+  </div>
+
+  {%- if product_savings > 0 -%}
+    <div class="rover-sum__row">
+      <span class="rover-sum__label">{{ 'sections.cart.rover_summary_savings' | t }}</span>
+      <span class="rover-sum__value rover-sum__value--good">&minus; {{ product_savings | money }}</span>
+    </div>
+  {%- endif -%}
+
+  {%- if cart_discounts > 0 -%}
+    <div class="rover-sum__row">
+      <span class="rover-sum__label">
+        {%- if cart.cart_level_discount_applications.size > 0 -%}
+          {{- cart.cart_level_discount_applications.first.title | escape -}}
+        {%- else -%}
+          {{- 'sections.cart.rover_summary_savings' | t -}}
+        {%- endif -%}
+      </span>
+      <span class="rover-sum__value rover-sum__value--good">&minus; {{ cart_discounts | money }}</span>
+    </div>
+  {%- endif -%}
+
+  <div class="rover-sum__row">
+    <span class="rover-sum__label">{{ 'sections.cart.rover_summary_delivery' | t }}</span>
+    {%- if free_delivery -%}
+      <span class="rover-sum__value rover-sum__value--good">{{ 'sections.cart.rover_summary_free' | t }}</span>
+    {%- else -%}
+      <span class="rover-sum__value rover-sum__value--muted">
+        {{- 'sections.cart.taxes_at_checkout_shipping_at_checkout_without_policy' | t -}}
+      </span>
+    {%- endif -%}
+  </div>
+
+  <div class="rover-sum__rule"></div>
+
+  <div class="rover-sum__row rover-sum__row--total">
+    <span class="rover-sum__total-label">{{ 'sections.cart.rover_summary_total' | t }}</span>
+    <span class="rover-sum__total-value">{{ cart.total_price | money }}</span>
+  </div>
+
+  {%- if total_savings > 0 -%}
+    {%- capture saved_text -%}
+      {%- assign saved = total_savings | money -%}
+      {{- 'sections.cart.rover_order_saving' | t: amount: saved -}}
+    {%- endcapture -%}
+    {%- render 'rover-status-pill', tone: 'success', text: saved_text, size: 'block' -%}
+  {%- endif -%}
+</div>

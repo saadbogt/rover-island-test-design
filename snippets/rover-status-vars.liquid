@@ -1,0 +1,22 @@
+{%- comment -%}
+  Rover Island — the status palette, as custom properties.
+
+  Four states, each a text colour and a tint. They are deliberately not
+  buttons: the button stays navy everywhere. Render this once on any page
+  that shows feedback, before the stylesheet that uses the properties.
+
+  Usage: {% render 'rover-status-vars' %}
+{%- endcomment -%}
+{%- style -%}
+  :root {
+    --rover-success: {{ settings.rover_success | default: '#0F7A4D' }};
+    --rover-success-tint: {{ settings.rover_success_tint | default: '#E6F4EC' }};
+    --rover-warning: {{ settings.rover_warning | default: '#8A5A00' }};
+    --rover-warning-tint: {{ settings.rover_warning_tint | default: '#FFF3DC' }};
+    --rover-error: {{ settings.rover_error | default: '#A3101C' }};
+    --rover-error-tint: {{ settings.rover_error_tint | default: '#FBE9EA' }};
+    --rover-info: {{ settings.rover_info | default: '#272743' }};
+    --rover-info-tint: {{ settings.rover_info_tint | default: '#FFDFD8' }};
+    --rover-sale: {{ settings.rover_sale | default: '#DC152A' }};
+  }
+{%- endstyle -%}

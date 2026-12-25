@@ -1,0 +1,63 @@
+{%- comment -%}
+  Rover Island — the reassurance strip under the buy buttons.
+
+  Four short promises, each answering a doubt a first-time UAE buyer has at the
+  moment of deciding: is this genuine, when does it come, how fast can it be,
+  and what if it is wrong. The second line is where the promise gets specific —
+  "Inside Dubai", "On orders above AED 150" — which is what makes it believable.
+
+  Leave a label blank and that item disappears.
+
+  Accepts:
+  - block: {Object} the main-product block holding the settings
+
+  Usage:
+  {% render 'rover-trust-row', block: block %}
+{%- endcomment -%}
+
+{%- liquid
+  assign labels = ''
+  assign subs = ''
+  assign icons = ''
+  assign sep = '~|~'
+
+  for i in (1..4)
+    assign label_key = 'label_' | append: i
+    assign sub_key = 'sub_' | append: i
+    assign icon_key = 'icon_' | append: i
+    assign label = block.settings[label_key]
+    if label != blank
+      assign labels = labels | append: label | append: sep
+      assign subs = subs | append: block.settings[sub_key] | append: sep
+      assign icons = icons | append: block.settings[icon_key] | append: sep
+    endif
+  endfor
+
+  assign labels = labels | split: sep
+  assign subs = subs | split: sep
+  assign icons = icons | split: sep
+-%}
+
+{%- if labels.size > 0 -%}
+  <ul
+    class="rover-trust"
+    role="list"
+    style="{% if block.settings.trust_accent != blank %}--rover-trust-accent: {{ block.settings.trust_accent }};{% endif %}{% if block.settings.trust_circle != blank %}--rover-trust-circle: {{ block.settings.trust_circle }};{% endif %}"
+    {{ block.shopify_attributes }}
+  >
+    {%- for label in labels -%}
+      <li class="rover-trust__item">
+        <span class="rover-trust__icon" aria-hidden="true">
+          {%- render 'rover-trust-icon', name: icons[forloop.index0] -%}
+        </span>
+        <span class="rover-trust__text">
+          <span class="rover-trust__label">{{ label }}</span>
+          {%- assign sub = subs[forloop.index0] -%}
+          {%- if sub != blank -%}
+            <span class="rover-trust__sub">{{ sub }}</span>
+          {%- endif -%}
+        </span>
+      </li>
+    {%- endfor -%}
+  </ul>
+{%- endif -%}

@@ -9,6 +9,14 @@
   {% render 'cart-notification' %}
 {% endcomment %}
 
+{%- comment -%}
+  component-cart-notification.css is loaded below, inside the body, so
+  without this the notification paints in full on every page load — a
+  450px checkmark and its heading — before that stylesheet arrives.
+  These are the same declarations that file applies; .active still wins.
+{%- endcomment -%}
+<style>.cart-notification{position:absolute;visibility:hidden;transform:translateY(-100%)}</style>
+
 <cart-notification>
   <div class="cart-notification-wrapper{% if desktop_menu_type != 'drawer' %} page-width{% endif %}">
     <div
@@ -35,6 +43,18 @@
         </button>
       </div>
       <div id="cart-notification-product" class="cart-notification-product"></div>
+      {{ 'component-rover-reward-bar.css' | asset_url | stylesheet_tag }}
+      <script src="{{ 'rover-track.js' | asset_url }}" defer="defer"></script>
+      <script src="{{ 'rover-cart-events.js' | asset_url }}" defer="defer"></script>
+      <script src="{{ 'rover-reward-bar.js' | asset_url }}" defer="defer"></script>
+      <rover-reward-bar
+        class="cart-notification__reward"
+        data-section-id="rover-reward-bar"
+        data-placement="cart_notification"
+        data-currency="{{ cart.currency.iso_code }}"
+      >
+        {%- render 'rover-reward-bar' -%}
+      </rover-reward-bar>
       <div class="cart-notification__links">
         <a
           href="{{ routes.cart_url }}"

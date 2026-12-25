@@ -1,0 +1,215 @@
+/* Rover Island — Reward progress bar */
+
+rover-reward-bar {
+  display: block;
+}
+
+.rover-reward {
+  --rover-reward-columns: 3;
+  --rover-reward-fill: rgb(var(--color-button));
+  --rover-reward-ring: rgba(var(--color-foreground), 0.2);
+  --rover-reward-track: rgba(var(--color-foreground), 0.09);
+  --rover-reward-muted: rgba(var(--color-foreground), 0.55);
+  --rover-reward-dot: 2.6rem;
+
+  display: grid;
+  gap: 1.2rem;
+  padding: 1.6rem 1.8rem 1.7rem;
+  border: 0.1rem solid rgba(var(--color-foreground), 0.09);
+  border-radius: 1.2rem;
+  background: rgba(var(--color-foreground), 0.025);
+  color: rgb(var(--color-foreground));
+}
+
+.rover-reward--complete {
+  border-color: var(--rover-reward-fill);
+  background: rgba(var(--color-foreground), 0.04);
+}
+
+.rover-reward__message {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0;
+  font-size: 1.4rem;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+}
+
+.rover-reward__message strong {
+  font-weight: 700;
+}
+
+.rover-reward__message-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: rgb(var(--color-background));
+  box-shadow: 0 0.1rem 0.3rem rgba(var(--color-shadow), 0.12);
+  color: var(--rover-reward-fill);
+}
+
+.rover-reward__message-icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.rover-reward__graph {
+  position: relative;
+  padding-top: 0.2rem;
+}
+
+.rover-reward__track {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(0.2rem + (var(--rover-reward-dot) - 0.5rem) / 2);
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--rover-reward-track);
+  overflow: hidden;
+}
+
+.rover-reward__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--rover-reward-fill);
+  transition: width 0.5s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.rover-reward__tiers {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--rover-reward-columns), 1fr);
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rover-reward__tier {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  text-align: center;
+  color: var(--rover-reward-muted);
+}
+
+.rover-reward__tier.is-next,
+.rover-reward__tier.is-reached {
+  color: rgb(var(--color-foreground));
+}
+
+.rover-reward__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--rover-reward-dot);
+  height: var(--rover-reward-dot);
+  border-radius: 50%;
+  background: rgb(var(--color-background));
+  box-shadow: 0 0 0 0.15rem var(--rover-reward-ring);
+  color: var(--rover-reward-muted);
+  transition: box-shadow 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+}
+
+.rover-reward__icon svg {
+  position: relative;
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+.rover-reward__tier.is-next .rover-reward__icon {
+  box-shadow: 0 0 0 0.2rem var(--rover-reward-fill);
+  color: var(--rover-reward-fill);
+}
+
+.rover-reward__tier.is-reached .rover-reward__icon {
+  background: var(--rover-reward-fill);
+  box-shadow: none;
+  color: rgb(var(--color-background));
+}
+
+.rover-reward__pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--rover-reward-fill);
+  opacity: 0.28;
+}
+
+.rover-reward__tier-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  line-height: 1.2;
+}
+
+.rover-reward__amount {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.rover-reward__label {
+  font-size: 1.1rem;
+}
+
+.rover-reward__note {
+  margin: 0;
+  padding-top: 0.2rem;
+  font-size: 1.2rem;
+  line-height: 1.45;
+  color: var(--rover-reward-muted);
+}
+
+.cart-notification__reward {
+  margin: 1.4rem 0 0.4rem;
+}
+
+@media screen and (min-width: 750px) {
+  .rover-reward__message {
+    font-size: 1.5rem;
+  }
+
+  .rover-reward__amount {
+    font-size: 1.3rem;
+  }
+
+  .rover-reward__label {
+    font-size: 1.15rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rover-reward__tier.is-next .rover-reward__pulse {
+    animation: rover-reward-ping 1.9s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rover-reward__fill,
+  .rover-reward__icon {
+    transition: none;
+  }
+
+  .rover-reward__pulse {
+    display: none;
+  }
+}
+
+@keyframes rover-reward-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.28;
+  }
+  75%,
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}

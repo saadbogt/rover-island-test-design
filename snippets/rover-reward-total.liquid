@@ -1,0 +1,25 @@
+{%- comment -%}
+  Rover Island — the cart total that counts towards the reward goals.
+
+  Outputs a number in cents. Everything in the cart counts, bundles included, so the
+  bar agrees with the free delivery rate (which applies to the whole cart) and with the
+  Buy X Get Y gift discounts, which qualify on the Reward Eligible collection.
+
+  The only thing left out is the gift listings themselves: counting a gift's own price
+  would let a cart unlock a tier it has not really reached.
+
+  Usage:
+  {% capture eligible %}{% render 'rover-reward-total' %}{% endcapture %}
+  {% assign eligible = eligible | plus: 0 %}
+{%- endcomment -%}
+{%- liquid
+  assign eligible = 0
+
+  for item in cart.items
+    unless item.product.tags contains 'free-gift'
+      assign eligible = eligible | plus: item.final_line_price
+    endunless
+  endfor
+
+  echo eligible
+-%}

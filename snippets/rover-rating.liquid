@@ -1,0 +1,63 @@
+{%- comment -%}
+  Rover Island — rating badge and SKU, on one line.
+
+  The score comes from the review app's metafields rather than its badge, so the
+  figure and the count can be styled apart and the row renders with the page.
+  The SKU rides along on the right, which keeps it off the stock line.
+
+  Accepts:
+  - block: {Object} the main-product block holding the settings
+  - product: {Object} the product being viewed
+
+  Usage:
+  {% render 'rover-rating', block: block, product: product %}
+{%- endcomment -%}
+
+{%- liquid
+  assign rating = product.metafields.reviews.rating
+  assign rating_count = product.metafields.reviews.rating_count.value | plus: 0
+  assign sku = product.selected_or_first_available_variant.sku
+
+  assign has_rating = false
+  if rating.value != blank and rating_count > 0
+    assign has_rating = true
+  endif
+
+  assign has_sku = false
+  if block.settings.show_sku and sku != blank
+    assign has_sku = true
+  endif
+-%}
+
+{%- if has_rating or has_sku -%}
+  <div
+    class="rover-rating-row"
+    style="--rover-star: {{ block.settings.star_color | default: '#F5A623' }};"
+    {{ block.shopify_attributes }}
+  >
+    {%- if has_rating -%}
+      <a class="rover-rating" href="#judgeme_product_reviews">
+        <svg class="rover-rating__star" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.7 1.2 6.6L12 17.7 6.1 20.8l1.2-6.6L2.5 9.5l6.6-.9z"/>
+        </svg>
+        <span class="rover-rating__score">{{ rating.value.rating | round: 1 }}</span>
+        {%- if block.settings.show_count -%}
+          <span class="rover-rating__count">
+            {%- if rating_count == 1 -%}
+              ({{ rating_count }} {{ block.settings.count_label_one | default: 'review' }})
+            {%- else -%}
+              ({{ rating_count }} {{ block.settings.count_label_many | default: 'reviews' }})
+            {%- endif -%}
+          </span>
+        {%- endif -%}
+      </a>
+    {%- endif -%}
+
+    {%- if has_sku -%}
+      <span class="rover-rating__sku">
+        <span class="rover-rating__sku-label">{{ block.settings.sku_label | default: 'SKU' }}</span>
+        {{ sku }}
+      </span>
+    {%- endif -%}
+  </div>
+{%- endif -%}

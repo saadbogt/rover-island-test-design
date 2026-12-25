@@ -32,6 +32,7 @@ if (!customElements.get('rover-bundle-save')) {
       }
 
       disconnectedCallback() {
+        this.stopAnimation();
         this.controller?.abort();
         this.unsubscribe?.();
         this.dotObserver?.disconnect();
@@ -58,32 +59,72 @@ if (!customElements.get('rover-bundle-save')) {
 
       /* Carousel ------------------------------------------------------------ */
 
-      get scrollBehavior() {
-        return this.reduceMotion.matches ? 'auto' : 'smooth';
-      }
-
       trackPadding() {
         return parseFloat(getComputedStyle(this.track).scrollPaddingInlineStart) || 0;
       }
 
-      scrollToSlide(index) {
+      slideTarget(index) {
         const slide = this.slides[index];
-        if (!slide) return;
-        this.track.scrollTo({ left: slide.offsetLeft - this.trackPadding(), behavior: this.scrollBehavior });
+        if (!slide) return this.track.scrollLeft;
+        const max = this.track.scrollWidth - this.track.clientWidth;
+        return Math.max(0, Math.min(max, slide.offsetLeft - this.trackPadding()));
       }
 
       nearestSlideIndex() {
-        const position = this.track.scrollLeft + this.trackPadding();
+        const position = this.track.scrollLeft;
         let nearest = 0;
         let closest = Infinity;
         this.slides.forEach((slide, index) => {
-          const distance = Math.abs(slide.offsetLeft - position);
+          const distance = Math.abs(this.slideTarget(index) - position);
           if (distance < closest) {
             closest = distance;
             nearest = index;
           }
         });
         return nearest;
+      }
+
+      stopAnimation() {
+        if (this.animationFrame) window.cancelAnimationFrame(this.animationFrame);
+        this.animationFrame = null;
+        this.track?.classList.remove('is-animating');
+      }
+
+      /**
+       * Glides the track to a card with our own easing (snap paused while it
+       * runs), so desktop movement is as smooth as native touch scrolling and
+       * looks the same in every browser.
+       */
+      scrollToSlide(index) {
+        const { track } = this;
+        const from = track.scrollLeft;
+        const to = this.slideTarget(index);
+        this.stopAnimation();
+        if (Math.abs(to - from) < 1) return;
+
+        if (this.reduceMotion.matches) {
+          track.classList.add('is-animating');
+          track.scrollLeft = to;
+          window.requestAnimationFrame(() => track.classList.remove('is-animating'));
+          return;
+        }
+
+        const duration = Math.min(520, Math.max(260, Math.abs(to - from) * 0.9));
+        const start = performance.now();
+        const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+        track.classList.add('is-animating');
+
+        const step = (now) => {
+          const progress = Math.min(1, (now - start) / duration);
+          track.scrollLeft = from + (to - from) * easeOutCubic(progress);
+          if (progress < 1) {
+            this.animationFrame = window.requestAnimationFrame(step);
+          } else {
+            this.animationFrame = null;
+            track.classList.remove('is-animating');
+          }
+        };
+        this.animationFrame = window.requestAnimationFrame(step);
       }
 
       setActiveDot(index) {
@@ -117,16 +158,28 @@ if (!customElements.get('rover-bundle-save')) {
         let pointerId = null;
         let startX = 0;
         let startScroll = 0;
+        let startIndex = 0;
+        let pendingScroll = null;
+        let moveFrame = null;
+        let samples = [];
         this.dragged = false;
+
+        const applyScroll = () => {
+          moveFrame = null;
+          if (pendingScroll !== null) track.scrollLeft = pendingScroll;
+        };
 
         track.addEventListener(
           'pointerdown',
           (event) => {
             if (event.pointerType !== 'mouse' || event.button !== 0) return;
             if (track.scrollWidth <= track.clientWidth) return;
+            this.stopAnimation();
             pointerId = event.pointerId;
             startX = event.clientX;
             startScroll = track.scrollLeft;
+            startIndex = this.nearestSlideIndex();
+            samples = [[event.timeStamp, event.clientX]];
             this.dragged = false;
           },
           { signal }
@@ -143,7 +196,10 @@ if (!customElements.get('rover-bundle-save')) {
               track.setPointerCapture(pointerId);
               track.classList.add('is-dragging');
             }
-            track.scrollLeft = startScroll - delta;
+            samples.push([event.timeStamp, event.clientX]);
+            if (samples.length > 6) samples.shift();
+            pendingScroll = startScroll - delta;
+            if (!moveFrame) moveFrame = window.requestAnimationFrame(applyScroll);
           },
           { signal }
         );
@@ -152,8 +208,27 @@ if (!customElements.get('rover-bundle-save')) {
           if (event.pointerId !== pointerId) return;
           pointerId = null;
           if (!this.dragged) return;
+
+          if (moveFrame) {
+            window.cancelAnimationFrame(moveFrame);
+            applyScroll();
+          }
+
+          // Pick the card: a quick flick or a drag of 40px+ moves one card in
+          // that direction; otherwise settle on the nearest card.
+          const [firstTime, firstX] = samples[0];
+          const elapsed = Math.max(1, event.timeStamp - firstTime);
+          const velocity = (event.clientX - firstX) / elapsed;
+          const distance = event.clientX - startX;
+          let target = this.nearestSlideIndex();
+          if (Math.abs(velocity) > 0.35 || Math.abs(distance) > 40) {
+            target = startIndex + (distance < 0 ? 1 : -1);
+          }
+          target = Math.max(0, Math.min(this.slides.length - 1, target));
+
           track.classList.remove('is-dragging');
-          this.scrollToSlide(this.nearestSlideIndex());
+          this.scrollToSlide(target);
+
           // The click that follows a drag is swallowed below; reset afterwards.
           window.setTimeout(() => {
             this.dragged = false;
@@ -162,6 +237,7 @@ if (!customElements.get('rover-bundle-save')) {
 
         track.addEventListener('pointerup', endDrag, { signal });
         track.addEventListener('pointercancel', endDrag, { signal });
+        track.addEventListener('wheel', () => this.stopAnimation(), { passive: true, signal });
 
         track.addEventListener(
           'click',
@@ -186,7 +262,7 @@ if (!customElements.get('rover-bundle-save')) {
         const items = cards.map((card, index) => this.itemFromCard(card, index, list));
 
         cards.forEach((card, index) => {
-          card.addEventListener('click', () => this.track('select_item', { ...list, items: [items[index]] }), {
+          card.addEventListener('click', () => this.trackEvent('select_item', { ...list, items: [items[index]] }), {
             signal: this.controller.signal,
           });
         });
@@ -196,7 +272,7 @@ if (!customElements.get('rover-bundle-save')) {
           (entries, observer) => {
             if (!entries.some((entry) => entry.isIntersecting)) return;
             observer.disconnect();
-            this.track('view_item_list', { ...list, items });
+            this.trackEvent('view_item_list', { ...list, items });
           },
           { threshold: 0.5 }
         );
@@ -219,7 +295,6 @@ if (!customElements.get('rover-bundle-save')) {
           product_id: data.productId,
           variant_id: data.variantId,
           sku: data.sku,
-          barcode: data.barcode,
           bundle_quantity: Number(data.bundleQuantity),
         };
         if (data.variantTitle) item.item_variant = data.variantTitle;
@@ -229,7 +304,7 @@ if (!customElements.get('rover-bundle-save')) {
         return item;
       }
 
-      track(eventName, ecommerce) {
+      trackEvent(eventName, ecommerce) {
         const payload = { currency: this.dataset.currency, ...ecommerce };
 
         document.dispatchEvent(new CustomEvent('rover:track', { detail: { event: eventName, ecommerce: payload } }));

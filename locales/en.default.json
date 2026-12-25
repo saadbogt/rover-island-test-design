@@ -323,7 +323,25 @@
       "login": {
         "title": "Have an account?",
         "paragraph_html": "<a href=\"{{ link }}\" class=\"link underlined-link\">Log in</a> to check out faster."
-      }
+      },
+      "rover_you_save": "You save {{ amount }}",
+      "rover_low_stock": "Only {{ count }} left in stock",
+      "rover_line_total": "{{ count }} items: {{ amount }}",
+      "rover_coupon_heading": "Got a coupon?",
+      "rover_coupon_placeholder": "Enter code",
+      "rover_coupon_apply": "Apply",
+      "rover_summary_heading": "Order summary",
+      "rover_summary_price": "Price ({{ count }} items)",
+      "rover_summary_savings": "Product savings",
+      "rover_summary_delivery": "Delivery",
+      "rover_summary_free": "FREE",
+      "rover_summary_total": "Total",
+      "rover_order_saving": "You save {{ amount }} on this order",
+      "rover_secure": "Secure checkout",
+      "rover_authentic": "100% original",
+      "rover_cod": "Cash on delivery",
+      "rover_free_gift": "Free gift",
+      "rover_free": "FREE"
     },
     "footer": {
       "payment": "Payment methods"
@@ -591,6 +609,11 @@
         "address2_label": "Apartment / Flat No., Floor & Landmark",
         "optional_address2_label": "Apartment / Flat No., Floor & Landmark (if applicable)"
       }
+    }
+  },
+  "rover": {
+    "reward_bar": {
+      "progress_label": "Progress towards your delivery and gift rewards"
     }
   }
 }

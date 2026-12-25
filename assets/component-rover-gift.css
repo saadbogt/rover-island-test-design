@@ -1,0 +1,200 @@
+/* Rover Island — free gift picker (compact) */
+
+rover-cart-rewards {
+  display: block;
+}
+
+rover-gift-picker {
+  display: block;
+}
+
+.rover-gift {
+  --rover-gift-accent: rgb(var(--color-button));
+  margin: 1.4rem 0 2rem;
+  padding: 1.2rem;
+  border: 0.1rem solid rgba(var(--color-foreground), 0.09);
+  border-radius: 1rem;
+  background: rgba(var(--color-foreground), 0.025);
+}
+
+.rover-gift__banner {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 0.7rem;
+  background: rgb(var(--color-background));
+  box-shadow: 0 0.1rem 0.2rem rgba(var(--color-shadow), 0.08);
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.rover-gift__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.rover-gift__heading {
+  margin: 0;
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+
+.rover-gift__sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0;
+  font-size: 1.2rem;
+  color: rgba(var(--color-foreground), 0.65);
+}
+
+.rover-gift__counter {
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  background: var(--rover-gift-accent);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: rgb(var(--color-button-text));
+}
+
+.rover-gift__list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 9rem;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0 0 0.6rem;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.rover-gift__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.6rem;
+  border: 0.1rem solid rgba(var(--color-foreground), 0.1);
+  border-radius: 0.8rem;
+  background: rgb(var(--color-background));
+  scroll-snap-align: start;
+  transition: border-color 0.2s ease;
+}
+
+.rover-gift__item.is-added {
+  border-color: var(--rover-gift-accent);
+  box-shadow: 0 0 0 0.1rem var(--rover-gift-accent);
+}
+
+.rover-gift__media {
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: rgba(var(--color-foreground), 0.03);
+}
+
+.rover-gift__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.rover-gift__title {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.rover-gift__price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.rover-gift__price s {
+  font-size: 0.95rem;
+  color: rgba(var(--color-foreground), 0.45);
+}
+
+.rover-gift__price strong {
+  font-weight: 700;
+  color: var(--rover-gift-accent);
+}
+
+.rover-gift__button {
+  margin-top: auto;
+  min-height: 2.8rem;
+  padding: 0.3rem 0.6rem;
+  border: 0.1rem solid var(--rover-gift-accent);
+  border-radius: var(--buttons-radius, 0.4rem);
+  background: var(--rover-gift-accent);
+  color: rgb(var(--color-button-text));
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.rover-gift__button:disabled {
+  background: transparent;
+  color: rgba(var(--color-foreground), 0.45);
+  border-color: rgba(var(--color-foreground), 0.15);
+  cursor: default;
+}
+
+.rover-gift__button.is-added {
+  background: transparent;
+  border-color: var(--rover-gift-accent);
+  color: var(--rover-gift-accent);
+}
+
+.rover-gift__button.is-busy {
+  opacity: 0.6;
+}
+
+@media (hover: hover) {
+  .rover-gift__button:not(:disabled):hover {
+    opacity: 0.88;
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .rover-gift {
+    padding: 1.4rem;
+  }
+
+  .rover-gift__list {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fill, 9rem);
+    justify-content: start;
+    grid-auto-columns: auto;
+    overflow-x: visible;
+    padding-bottom: 0;
+  }
+
+  .rover-gift__heading {
+    font-size: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rover-gift__item {
+    transition: none;
+  }
+}

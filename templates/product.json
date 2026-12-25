@@ -1,12 +1,3 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "sections": {
     "main": {
@@ -16,20 +7,15 @@
           "type": "shopify://apps/judge-me-reviews/blocks/preview_badge/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
           "settings": {}
         },
-        "text_eqjn3C": {
-          "type": "text",
-          "settings": {
-            "text": "{{ product.vendor }}",
-            "text_style": "uppercase"
-          }
-        },
         "title": {
           "type": "title",
           "settings": {}
         },
         "price": {
           "type": "price",
-          "settings": {}
+          "settings": {
+            "show_tax_note": false
+          }
         },
         "variant_picker": {
           "type": "variant_picker",
@@ -55,12 +41,13 @@
         "buy_buttons": {
           "type": "buy_buttons",
           "settings": {
-            "show_dynamic_checkout": false,
+            "show_dynamic_checkout": true,
             "show_gift_card_recipient": true,
             "rover_sticky_atc_enable": true,
             "rover_sticky_atc_trigger": "out_of_view",
             "rover_sticky_atc_max_width": "749",
-            "rover_sticky_atc_tracking": true
+            "rover_sticky_atc_tracking": true,
+            "rover_sticky_atc_quantity": true
           }
         },
         "bundle_save_rTQxQc": {
@@ -156,17 +143,76 @@
             "image_ratio": "portrait",
             "enable_quick_add": true
           }
+        },
+        "rover_reward_bar": {
+          "type": "rover_reward_bar",
+          "settings": {}
+        },
+        "rover_delivery": {
+          "type": "rover_delivery",
+          "settings": {
+            "show_stock": false,
+            "countdown_color": "#FDC3B7"
+          }
+        },
+        "rover_whatsapp": {
+          "type": "rover_whatsapp",
+          "settings": {}
+        },
+        "rover_trust_row": {
+          "type": "rover_trust_row",
+          "settings": {
+            "sub_1": "Brands and authorized distributors",
+            "sub_2": "On orders above AED 150",
+            "label_3": "4-hour express",
+            "sub_3": "Inside Dubai",
+            "sub_4": "Cash on delivery available"
+          }
+        },
+        "rover_brand": {
+          "type": "rover_brand",
+          "settings": {
+            "show_arrow": true,
+            "style": "bar"
+          }
+        },
+        "rover_rating": {
+          "type": "rover_rating",
+          "settings": {
+            "star_color": "#F5A623",
+            "show_count": true,
+            "count_label_one": "review",
+            "count_label_many": "reviews",
+            "show_sku": true,
+            "sku_label": "SKU"
+          }
+        },
+        "rover_about": {
+          "type": "rover_about",
+          "settings": {
+            "heading": "About this item",
+            "bullets_metafield": "custom.key_benefits",
+            "row_1_label": "Skin type",
+            "row_1_metafield": "shopify.suitable-for-skin-type",
+            "row_2_label": "Benefits",
+            "row_2_metafield": "shopify.skin-care-effect"
+          }
         }
       },
       "block_order": [
-        "judge_me_reviews_preview_badge_CLjkd6",
-        "text_eqjn3C",
+        "rover_brand",
         "title",
+        "rover_rating",
         "price",
         "variant_picker",
-        "quantity_selector",
+        "rover_about",
         "inventory_XnR3Qn",
+        "rover_delivery",
+        "rover_reward_bar",
+        "quantity_selector",
         "buy_buttons",
+        "rover_whatsapp",
+        "rover_trust_row",
         "bundle_save_rTQxQc",
         "vendor",
         "collapsible_tab_QPTmtT",
@@ -182,7 +228,7 @@
       ],
       "settings": {
         "enable_sticky_info": true,
-        "color_scheme": "scheme-d43bcfaa-9db6-40e9-8a47-876e114137b1",
+        "color_scheme": "scheme-1",
         "media_size": "small",
         "constrain_to_viewport": false,
         "media_fit": "cover",
@@ -193,7 +239,10 @@
         "hide_variants": true,
         "enable_video_looping": false,
         "padding_top": 0,
-        "padding_bottom": 12
+        "padding_bottom": 12,
+        "rover_mobile_gallery": true,
+        "height": 300,
+        "collage_count": 4
       }
     },
     "blocks_pgeYk7": {
