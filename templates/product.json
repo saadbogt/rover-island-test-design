@@ -1,15 +1,38 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "main": {
       "type": "main-product",
       "blocks": {
-        "judge_me_reviews_preview_badge_CLjkd6": {
-          "type": "shopify://apps/judge-me-reviews/blocks/preview_badge/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
-          "settings": {}
+        "rover_brand": {
+          "type": "rover_brand",
+          "settings": {
+            "show_arrow": true,
+            "style": "bar"
+          }
         },
         "title": {
           "type": "title",
           "settings": {}
+        },
+        "rover_rating": {
+          "type": "rover_rating",
+          "settings": {
+            "star_color": "#f5a623",
+            "show_count": true,
+            "count_label_one": "review",
+            "count_label_many": "reviews",
+            "show_sku": true,
+            "sku_label": "SKU"
+          }
         },
         "price": {
           "type": "price",
@@ -24,10 +47,6 @@
             "swatch_shape": "circle"
           }
         },
-        "quantity_selector": {
-          "type": "quantity_selector",
-          "settings": {}
-        },
         "inventory_XnR3Qn": {
           "type": "inventory",
           "settings": {
@@ -38,6 +57,33 @@
             "low_stock_color": "#e46300"
           }
         },
+        "rover_delivery": {
+          "type": "rover_delivery",
+          "settings": {
+            "show_stock": false,
+            "in_stock_text": "In stock",
+            "out_of_stock_text": "Out of stock",
+            "show_estimate": true,
+            "min_days": 1,
+            "max_days": 2,
+            "cutoff_hour": 16,
+            "closed_days": "0,6",
+            "estimate_text": "Get it [range]",
+            "countdown_text": "Order in [time]",
+            "tomorrow_text": "Tomorrow",
+            "cod_text": "Cash on Delivery available",
+            "stock_color": "",
+            "countdown_color": "#fdc3b7"
+          }
+        },
+        "rover_reward_bar": {
+          "type": "rover_reward_bar",
+          "settings": {}
+        },
+        "quantity_selector": {
+          "type": "quantity_selector",
+          "settings": {}
+        },
         "buy_buttons": {
           "type": "buy_buttons",
           "settings": {
@@ -47,7 +93,37 @@
             "rover_sticky_atc_trigger": "out_of_view",
             "rover_sticky_atc_max_width": "749",
             "rover_sticky_atc_tracking": true,
-            "rover_sticky_atc_quantity": true
+            "rover_sticky_atc_quantity": true,
+            "rover_sticky_atc_desktop": true,
+            "rover_sticky_atc_variant": true
+          }
+        },
+        "rover_whatsapp": {
+          "type": "rover_whatsapp",
+          "settings": {
+            "whatsapp_number": "971556407089",
+            "whatsapp_label": "Questions? Ask on WhatsApp",
+            "whatsapp_message": "Hi Rover Island, I have a question about [product]",
+            "whatsapp_color": ""
+          }
+        },
+        "rover_trust_row": {
+          "type": "rover_trust_row",
+          "settings": {
+            "icon_1": "check",
+            "label_1": "100% authentic",
+            "sub_1": "Brands and authorized distributors",
+            "icon_2": "delivery",
+            "label_2": "Fast UAE delivery",
+            "sub_2": "On orders above AED 150",
+            "icon_3": "cash",
+            "label_3": "4-hour express",
+            "sub_3": "Inside Dubai",
+            "icon_4": "lock",
+            "label_4": "Secure payment",
+            "sub_4": "Cash on delivery available",
+            "trust_accent": "",
+            "trust_circle": "#ffd6ce"
           }
         },
         "bundle_save_rTQxQc": {
@@ -82,11 +158,15 @@
             "muted_color": "#958f89"
           }
         },
-        "vendor": {
-          "type": "text",
+        "rover_about": {
+          "type": "rover_about",
           "settings": {
-            "text": "",
-            "text_style": "uppercase"
+            "heading": "About this item",
+            "bullets_metafield": "custom.key_benefits",
+            "row_1_label": "Skin type",
+            "row_1_metafield": "shopify.suitable-for-skin-type",
+            "row_2_label": "Benefits",
+            "row_2_metafield": "shopify.skin-care-effect"
           }
         },
         "collapsible_tab_QPTmtT": {
@@ -130,73 +210,6 @@
           "settings": {
             "share_label": "Share"
           }
-        },
-        "complementary_YHCeWB": {
-          "type": "complementary",
-          "settings": {
-            "block_heading": "Complete Your Routine",
-            "make_collapsible_row": false,
-            "icon": "price_tag",
-            "product_list_limit": 10,
-            "products_per_page": 3,
-            "pagination_style": "counter",
-            "image_ratio": "portrait",
-            "enable_quick_add": true
-          }
-        },
-        "rover_reward_bar": {
-          "type": "rover_reward_bar",
-          "settings": {}
-        },
-        "rover_delivery": {
-          "type": "rover_delivery",
-          "settings": {
-            "show_stock": false,
-            "countdown_color": "#FDC3B7"
-          }
-        },
-        "rover_whatsapp": {
-          "type": "rover_whatsapp",
-          "settings": {}
-        },
-        "rover_trust_row": {
-          "type": "rover_trust_row",
-          "settings": {
-            "sub_1": "Brands and authorized distributors",
-            "sub_2": "On orders above AED 150",
-            "label_3": "4-hour express",
-            "sub_3": "Inside Dubai",
-            "sub_4": "Cash on delivery available"
-          }
-        },
-        "rover_brand": {
-          "type": "rover_brand",
-          "settings": {
-            "show_arrow": true,
-            "style": "bar"
-          }
-        },
-        "rover_rating": {
-          "type": "rover_rating",
-          "settings": {
-            "star_color": "#F5A623",
-            "show_count": true,
-            "count_label_one": "review",
-            "count_label_many": "reviews",
-            "show_sku": true,
-            "sku_label": "SKU"
-          }
-        },
-        "rover_about": {
-          "type": "rover_about",
-          "settings": {
-            "heading": "About this item",
-            "bullets_metafield": "custom.key_benefits",
-            "row_1_label": "Skin type",
-            "row_1_metafield": "shopify.suitable-for-skin-type",
-            "row_2_label": "Benefits",
-            "row_2_metafield": "shopify.skin-care-effect"
-          }
         }
       },
       "block_order": [
@@ -205,7 +218,6 @@
         "rover_rating",
         "price",
         "variant_picker",
-        "rover_about",
         "inventory_XnR3Qn",
         "rover_delivery",
         "rover_reward_bar",
@@ -214,13 +226,12 @@
         "rover_whatsapp",
         "rover_trust_row",
         "bundle_save_rTQxQc",
-        "vendor",
+        "rover_about",
         "collapsible_tab_QPTmtT",
         "collapsible_tab_HhAkfD",
         "collapsible_tab_DERWmy",
         "collapsible_tab_3nTnMK",
-        "share",
-        "complementary_YHCeWB"
+        "share"
       ],
       "custom_css": [
         "/* .product__title > * {font-size: 22px; font-weight: 700;}.product__inventory {font-size: 11px;} */.accordion__title {font-size: 18px; font-weight: 700;}",
@@ -240,6 +251,7 @@
         "enable_video_looping": false,
         "padding_top": 0,
         "padding_bottom": 12,
+        "rover_mobile_media_height": 38,
         "rover_mobile_gallery": true,
         "height": 300,
         "collage_count": 4
