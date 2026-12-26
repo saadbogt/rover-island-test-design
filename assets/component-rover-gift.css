@@ -71,6 +71,10 @@ rover-gift-picker {
   list-style: none;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
+  /* The arrows move the strip with a plain scrollBy and let this decide the
+     motion. Passing behavior from script stopped the scroll outright on the
+     live cart, and a stylesheet is where a reduced-motion opt-out belongs. */
+  scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
 }
 
@@ -241,5 +245,9 @@ rover-gift-picker {
 @media (prefers-reduced-motion: reduce) {
   .rover-gift__item {
     transition: none;
+  }
+
+  .rover-gift__list {
+    scroll-behavior: auto;
   }
 }

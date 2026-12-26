@@ -156,11 +156,17 @@
 
         page(direction) {
           const track = this.querySelector('[data-rgp-track]');
-          if (!track) return;
-          /* A card short of a full width, so the edge card stays in view as an anchor. */
-          const step = Math.max(track.clientWidth - 96, 160);
-          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          track.scrollBy({ left: direction * step, behavior: reduced ? 'auto' : 'smooth' });
+          const card = track?.firstElementChild;
+          if (!track || !card) return;
+
+          /* Move by whole cards: the stop is then a snap point, so a mandatory
+             snap container has nothing to pull against and the strip never
+             rests mid-card. One card short of a full width leaves an anchor.
+             The stylesheet owns the motion; see scroll-behavior there. */
+          const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+          const stride = card.getBoundingClientRect().width + gap;
+          const perPage = Math.max(Math.floor(track.clientWidth / stride) - 1, 1);
+          track.scrollBy({ left: direction * perPage * stride });
         }
 
         async onClick(event) {
