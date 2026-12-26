@@ -67,7 +67,7 @@
             "min_days": 1,
             "max_days": 2,
             "cutoff_hour": 16,
-            "closed_days": "0,6",
+            "closed_days": "",
             "estimate_text": "Get it [range]",
             "countdown_text": "Order in [time]",
             "tomorrow_text": "Tomorrow",
