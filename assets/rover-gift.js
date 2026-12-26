@@ -130,7 +130,7 @@
           try {
             await waitForCartIdle();
             await postCart('cart/add.js', {
-              items: [{ id: Number(button.dataset.variantId), quantity: 1 }],
+              items: [{ id: Number(button.dataset.variantId), quantity: 1, properties: { _gift: 'yes' } }],
             });
 
             if (typeof window.roverTrack === 'function') {
@@ -201,7 +201,11 @@
           RoverGiftTrim.busy = true;
           try {
             await waitForCartIdle();
-            await postCart('cart/update.js', { updates });
+            /* One call per line: the key identifies a single line, so a gift can be
+               removed without touching a line of the same product the customer paid for. */
+            for (const [key, quantity] of Object.entries(updates)) {
+              await postCart('cart/change.js', { id: key, quantity });
+            }
           } catch (error) {
             /* leave the cart as it is; the next render tries again */
           } finally {

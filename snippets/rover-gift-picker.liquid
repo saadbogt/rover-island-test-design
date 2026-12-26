@@ -22,7 +22,7 @@
 
   assign chosen = 0
   for item in cart.items
-    if item.product.tags contains 'free-gift'
+    if item.properties._gift
       assign chosen = chosen | plus: item.quantity
     endif
   endfor
@@ -58,7 +58,7 @@
           assign variant = gift.selected_or_first_available_variant
           assign in_cart = false
           for item in cart.items
-            if item.variant_id == variant.id
+            if item.variant_id == variant.id and item.properties._gift
               assign in_cart = true
             endif
           endfor

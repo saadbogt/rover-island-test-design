@@ -1,9 +1,14 @@
 {%- comment -%}
   Rover Island — removes gift lines the cart is no longer entitled to.
 
-  Liquid decides what has to go; the custom element only sends the update. Without this,
-  a customer who drops below a tier keeps the gift in their cart at full price, because
-  Shopify stops applying the Buy X Get Y discount but never removes the line.
+  A gift is a line the picker added, not a product of a particular kind. The picker
+  stamps every gift line with the hidden property _gift, and only those lines are
+  trimmed. That way a product can sit in the gift collection and still be bought
+  normally: a line the customer paid for carries no stamp, so it is never touched.
+
+  Lines are addressed by their line key rather than their variant id, because the
+  same variant can appear twice — once as a gift, once as a normal purchase — and
+  only one of them should go.
 
   Usage:
   {% render 'rover-gift-trim' %}
@@ -18,7 +23,7 @@
   assign updates = ''
 
   for item in cart.items
-    if item.product.tags contains 'free-gift'
+    if item.properties._gift
       assign room = allowed | minus: kept
       if room < 0
         assign room = 0
@@ -31,7 +36,7 @@
       assign kept = kept | plus: keep_quantity
 
       unless keep_quantity == item.quantity
-        assign updates = updates | append: '"' | append: item.variant_id | append: '":' | append: keep_quantity | append: ','
+        assign updates = updates | append: '"' | append: item.key | append: '":' | append: keep_quantity | append: ','
       endunless
     endif
   endfor
