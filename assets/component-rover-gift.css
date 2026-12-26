@@ -168,6 +168,53 @@ rover-gift-picker {
   opacity: 0.6;
 }
 
+.rover-gift__slider {
+  position: relative;
+}
+
+.rover-gift__arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  display: none;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  transform: translateY(-50%);
+  border: 0.1rem solid rgba(var(--color-foreground), 0.12);
+  border-radius: 999px;
+  background: rgb(var(--color-background));
+  box-shadow: 0 0.2rem 0.6rem rgba(var(--color-shadow), 0.12);
+  color: rgb(var(--color-foreground));
+  cursor: pointer;
+}
+
+.rover-gift__arrow svg {
+  width: 1rem;
+  height: 1.6rem;
+}
+
+.rover-gift__arrow--prev {
+  left: -0.6rem;
+}
+
+.rover-gift__arrow--next {
+  right: -0.6rem;
+}
+
+.rover-gift__arrow[disabled] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* The arrows are for a mouse; a touch screen scrolls the list directly. */
+@media (hover: hover) and (pointer: fine) {
+  .rover-gift__arrow:not([hidden]) {
+    display: grid;
+    place-items: center;
+  }
+}
+
 @media (hover: hover) {
   .rover-gift__button:not(:disabled):hover {
     opacity: 0.88;
@@ -179,13 +226,11 @@ rover-gift-picker {
     padding: 1.4rem;
   }
 
+  /* The list stays a slider at every width. A wrapping grid suited a handful of
+     gifts, but a long list grew past a screen in height and pushed the cart's
+     own content out of reach. */
   .rover-gift__list {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(auto-fill, 9rem);
-    justify-content: start;
-    grid-auto-columns: auto;
-    overflow-x: visible;
-    padding-bottom: 0;
+    grid-auto-columns: 10.5rem;
   }
 
   .rover-gift__heading {

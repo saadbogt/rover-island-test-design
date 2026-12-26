@@ -52,7 +52,18 @@
       </p>
     </div>
 
-    <ul class="rover-gift__list" role="list">
+    <div class="rover-gift__slider">
+      <button
+        class="rover-gift__arrow rover-gift__arrow--prev"
+        type="button"
+        data-rgp-prev
+        aria-label="{{ 'general.slider.previous_slide' | t }}"
+        hidden
+      >
+        <svg viewBox="0 0 10 16" aria-hidden="true" focusable="false"><path d="M8.5 1 1.5 8l7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
+      <ul class="rover-gift__list" role="list" data-rgp-track>
       {%- for gift in gift_collection.products -%}
         {%- liquid
           assign variant = gift.selected_or_first_available_variant
@@ -99,7 +110,18 @@
           </li>
         {%- endif -%}
       {%- endfor -%}
-    </ul>
+      </ul>
+
+      <button
+        class="rover-gift__arrow rover-gift__arrow--next"
+        type="button"
+        data-rgp-next
+        aria-label="{{ 'general.slider.next_slide' | t }}"
+        hidden
+      >
+        <svg viewBox="0 0 10 16" aria-hidden="true" focusable="false"><path d="m1.5 1 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
   </div>
 {%- endif -%}
 

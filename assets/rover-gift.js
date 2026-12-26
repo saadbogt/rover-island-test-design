@@ -112,14 +112,65 @@
             (event) => this.refresh(event?.detail?.sections?.[this.sectionId]),
             { signal: this.controller.signal }
           );
+
+          this.addEventListener('scroll', () => this.syncArrows(), {
+            capture: true,
+            passive: true,
+            signal: this.controller.signal,
+          });
+
+          window.addEventListener('resize', () => this.syncArrows(), {
+            passive: true,
+            signal: this.controller.signal,
+          });
+
+          /* The list is one row at every width, so its height does not change when
+             the gift count does: watch the children, not the box. */
+          this.observer = new MutationObserver(() => this.syncArrows());
+          this.observer.observe(this, { childList: true, subtree: true });
+          this.syncArrows();
         }
 
         disconnectedCallback() {
+          this.observer?.disconnect();
           this.controller?.abort();
           this.request?.abort();
         }
 
+        syncArrows() {
+          const track = this.querySelector('[data-rgp-track]');
+          const prev = this.querySelector('[data-rgp-prev]');
+          const next = this.querySelector('[data-rgp-next]');
+          if (!track || !prev || !next) return;
+
+          /* Nothing to page through when every card already fits. */
+          const overflow = track.scrollWidth - track.clientWidth;
+          const fits = overflow <= 1;
+          prev.hidden = fits;
+          next.hidden = fits;
+          if (fits) return;
+
+          prev.disabled = track.scrollLeft <= 1;
+          next.disabled = track.scrollLeft >= overflow - 1;
+        }
+
+        page(direction) {
+          const track = this.querySelector('[data-rgp-track]');
+          if (!track) return;
+          /* A card short of a full width, so the edge card stays in view as an anchor. */
+          const step = Math.max(track.clientWidth - 96, 160);
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          track.scrollBy({ left: direction * step, behavior: reduced ? 'auto' : 'smooth' });
+        }
+
         async onClick(event) {
+          const arrow = event.target.closest('[data-rgp-prev], [data-rgp-next]');
+          if (arrow) {
+            event.preventDefault();
+            this.page(arrow.hasAttribute('data-rgp-next') ? 1 : -1);
+            return;
+          }
+
           const button = event.target.closest('[data-rgp-add]');
           if (!button || button.disabled) return;
 
