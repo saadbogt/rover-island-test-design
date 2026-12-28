@@ -58,9 +58,6 @@
     "card_pc_badge_padding": 8,
     "rover_badges_inset": 8,
     "rover_badges_sale_min_percent": 10,
-    "rover_gift_collection": "free-gifts",
-    "rover_tint": "#FDC3B7",
-    "rover_tint_soft": "#FFDFD8",
     "card_pc_title_font_size_desktop": 14,
     "card_pc_compare_price_font_size": 12,
     "card_pc_message_mode": "dynamic",
@@ -144,6 +141,10 @@
     "cart_post_goal_message": "Congrats! You've unlocked <strong>FREE SHIPPING</strong>",
     "cart_progress_bar_color": "#FFBDB0",
     "cart_progress_bar_full_color": "#FFBDB0",
+    "rover_reward_tier_1_amount": 99,
+    "rover_gift_collection": "free-gifts",
+    "rover_tint_soft": "#FFDFD8",
+    "rover_tint": "#FDC3B7",
     "sections": {
       "main-password-header": {
         "type": "main-password-header",
