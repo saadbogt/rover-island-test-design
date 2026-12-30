@@ -342,6 +342,10 @@
         document.documentElement.classList.add('shopify-design-mode');
       }
     </script>
+    {%- if template.name == 'collection' -%}
+      {%- render 'collection-schema' -%}
+      {%- render 'faq-schema' -%}
+    {%- endif -%}
   </head>
 
   <body class="gradient{% if settings.animations_hover_elements != 'none' %} animate--hover-{{ settings.animations_hover_elements }}{% endif %}">
