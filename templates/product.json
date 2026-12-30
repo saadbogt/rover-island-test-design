@@ -107,25 +107,6 @@
             "whatsapp_color": ""
           }
         },
-        "rover_trust_row": {
-          "type": "rover_trust_row",
-          "settings": {
-            "icon_1": "check",
-            "label_1": "100% authentic",
-            "sub_1": "Brands and authorized distributors",
-            "icon_2": "delivery",
-            "label_2": "Fast UAE delivery",
-            "sub_2": "On orders above AED 99",
-            "icon_3": "cash",
-            "label_3": "4-hour express",
-            "sub_3": "Inside Dubai",
-            "icon_4": "lock",
-            "label_4": "Secure payment",
-            "sub_4": "Cash on delivery available",
-            "trust_accent": "",
-            "trust_circle": "#ffd6ce"
-          }
-        },
         "bundle_save_rTQxQc": {
           "type": "bundle_save",
           "settings": {
@@ -156,6 +137,25 @@
             "border_color": "#ffbdb0",
             "price_color": "#ff0000",
             "muted_color": "#958f89"
+          }
+        },
+        "rover_trust_row": {
+          "type": "rover_trust_row",
+          "settings": {
+            "icon_1": "check",
+            "label_1": "100% authentic",
+            "sub_1": "Brands and authorized distributors",
+            "icon_2": "delivery",
+            "label_2": "Fast UAE delivery",
+            "sub_2": "On orders above AED 99",
+            "icon_3": "cash",
+            "label_3": "4-hour express",
+            "sub_3": "Inside Dubai",
+            "icon_4": "lock",
+            "label_4": "Secure payment",
+            "sub_4": "Cash on delivery available",
+            "trust_accent": "",
+            "trust_circle": "#ffd6ce"
           }
         },
         "rover_about": {
@@ -224,8 +224,8 @@
         "quantity_selector",
         "buy_buttons",
         "rover_whatsapp",
-        "rover_trust_row",
         "bundle_save_rTQxQc",
+        "rover_trust_row",
         "rover_about",
         "collapsible_tab_QPTmtT",
         "collapsible_tab_HhAkfD",
